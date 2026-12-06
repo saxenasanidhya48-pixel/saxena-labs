@@ -1,0 +1,2174 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Saxena Labs — Architecting Next-Gen Web Ecosystems</title>
+  <meta name="description" content="Saxena Labs by Sanidhya Saxena. Independent digital studio crafting 3D spatial web ecosystems, high-speed media vaults, and AI utilities.">
+  
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="icon-192.png">
+
+  <!-- Tailwind CSS CDN v3.4 (Modern, fast, fully compatible) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              cyan: '#00f2fe',
+              mint: '#00ffc4',
+              purple: '#7a3cff',
+              indigo: '#0a0524',
+              dark: '#05070c'
+            }
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+            display: ['"Space Grotesk"', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Three.js Library -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <style>
+    /* ========================================================
+       CORE STYLING & ACCESSIBILITY
+       ======================================================== */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: #05070c;
+      color: #e2e8f0;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      overflow-x: hidden;
+      min-height: 100vh;
+      selection-background-color: #00f2fe;
+      selection-color: #000;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #05070c;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1e293b;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #00f2fe;
+    }
+
+    /* ========================================================
+       PRELOADER (Uiverse.io Itchy Bulldog 59 Hourglass)
+       ======================================================== */
+    #preloader {
+      position: fixed;
+      inset: 0;
+      background: #05070c;
+      z-index: 99999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.6s ease, visibility 0.6s ease;
+    }
+
+    .loader {
+      --dur: 2s;
+      --hue: 185;
+      display: block;
+      margin: auto;
+      width: 90px;
+      height: auto;
+    }
+    .loader__glare-top,
+    .loader__glare-bottom,
+    .loader__model,
+    .loader__motion-thick,
+    .loader__motion-medium,
+    .loader__motion-thin,
+    .loader__sand-drop,
+    .loader__sand-fill,
+    .loader__sand-grain-left,
+    .loader__sand-grain-right,
+    .loader__sand-line-left,
+    .loader__sand-line-right,
+    .loader__sand-mound-top,
+    .loader__sand-mound-bottom {
+      animation-duration: var(--dur);
+      animation-timing-function: cubic-bezier(0.83, 0, 0.17, 1);
+      animation-iteration-count: infinite;
+    }
+    .loader__glare-top { animation-name: glare-top; }
+    .loader__glare-bottom { animation-name: glare-bottom; }
+    .loader__model { animation-name: loader-flip; transform-origin: 12.25px 16.75px; }
+    .loader__motion-thick, .loader__motion-medium, .loader__motion-thin { transform-origin: 26px 26px; }
+    .loader__motion-thick { animation-name: motion-thick; }
+    .loader__motion-medium { animation-name: motion-medium; }
+    .loader__motion-thin { animation-name: motion-thin; }
+    .loader__sand-drop { animation-name: sand-drop; }
+    .loader__sand-fill { animation-name: sand-fill; }
+    .loader__sand-grain-left { animation-name: sand-grain-left; }
+    .loader__sand-grain-right { animation-name: sand-grain-right; }
+    .loader__sand-line-left { animation-name: sand-line-left; }
+    .loader__sand-line-right { animation-name: sand-line-right; }
+    .loader__sand-mound-top { animation-name: sand-mound-top; }
+    .loader__sand-mound-bottom { animation-name: sand-mound-bottom; transform-origin: 12.25px 31.5px; }
+
+    @keyframes loader-flip {
+      from { transform: translate(13.75px, 9.25px) rotate(-180deg); }
+      24%, to { transform: translate(13.75px, 9.25px) rotate(0); }
+    }
+    @keyframes glare-top { from { stroke: rgba(255, 255, 255, 0); } 24%, to { stroke: #00f2fe; } }
+    @keyframes glare-bottom { from { stroke: #00ffc4; } 24%, to { stroke: rgba(255, 255, 255, 0); } }
+    @keyframes motion-thick {
+      from { stroke: rgba(255, 255, 255, 0); stroke-dashoffset: 153.94; transform: rotate(0.67turn); }
+      20% { stroke: #00f2fe; stroke-dashoffset: 141.11; transform: rotate(1turn); }
+      40%, to { stroke: rgba(255, 255, 255, 0); stroke-dashoffset: 153.94; transform: rotate(1.33turn); }
+    }
+    @keyframes motion-medium {
+      from, 8% { stroke: rgba(255, 255, 255, 0); stroke-dashoffset: 153.94; transform: rotate(0.5turn); }
+      20% { stroke: #7a3cff; stroke-dashoffset: 147.53; transform: rotate(0.83turn); }
+      32%, to { stroke: rgba(255, 255, 255, 0); stroke-dashoffset: 153.94; transform: rotate(1.17turn); }
+    }
+    @keyframes motion-thin {
+      from, 4% { stroke: rgba(255, 255, 255, 0); stroke-dashoffset: 153.94; transform: rotate(0.33turn); }
+      24% { stroke: #00ffc4; stroke-dashoffset: 134.7; transform: rotate(0.67turn); }
+      44%, to { stroke: rgba(255, 255, 255, 0); stroke-dashoffset: 153.94; transform: rotate(1turn); }
+    }
+    @keyframes sand-drop { from, 10% { stroke-dashoffset: 1; } 70%, to { stroke-dashoffset: -107; } }
+    @keyframes sand-fill { from, 10% { stroke-dashoffset: 55; } 70%, to { stroke-dashoffset: -54; } }
+    @keyframes sand-grain-left { from, 10% { stroke-dashoffset: 29; } 70%, to { stroke-dashoffset: -22; } }
+    @keyframes sand-grain-right { from, 10% { stroke-dashoffset: 27; } 70%, to { stroke-dashoffset: -24; } }
+    @keyframes sand-line-left { from, 10% { stroke-dashoffset: 53; } 70%, to { stroke-dashoffset: -55; } }
+    @keyframes sand-line-right { from, 10% { stroke-dashoffset: 14; } 70%, to { stroke-dashoffset: -24.5; } }
+    @keyframes sand-mound-top { from, 10% { transform: translate(0, 0); } 15% { transform: translate(0, 1.5px); } 51%, to { transform: translate(0, 13px); } }
+    @keyframes sand-mound-bottom { from, 31% { transform: scale(1, 0); } 56%, to { transform: scale(1, 1); } }
+
+    /* ========================================================
+       CURSOR GHOST (Getlayers Motion Smear Lag Cursor)
+       ======================================================== */
+    .cursor-ghost-point {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 24px;
+      height: 24px;
+      pointer-events: none;
+      z-index: 9999;
+      transition: opacity 0.2s ease;
+      will-change: transform, opacity;
+    }
+
+    /* ========================================================
+       GLASSMORPHISM & CYBER UTILITIES (GPU-Tuned Blur)
+       ======================================================== */
+    .glass-panel {
+      background: rgba(10, 15, 28, 0.78);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), 0 0 30px rgba(0, 242, 254, 0.03);
+    }
+
+    .glass-panel:hover {
+      border-color: rgba(0, 242, 254, 0.25);
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.8), 0 0 35px rgba(0, 242, 254, 0.08);
+    }
+
+    .neon-text-cyan {
+      color: #00f2fe;
+      text-shadow: 0 0 25px rgba(0, 242, 254, 0.6), 0 0 50px rgba(0, 242, 254, 0.2);
+    }
+
+    .neon-text-purple {
+      color: #a855f7;
+      text-shadow: 0 0 25px rgba(168, 85, 247, 0.6), 0 0 50px rgba(168, 85, 247, 0.2);
+    }
+
+    /* ========================================================
+       UIVERSE NEON LIQUID BUTTON (Breezy Zebra 94)
+       ======================================================== */
+    .btn-wrapper {
+      --rad: 36px;
+      --color-wrapper-border: rgba(0, 242, 254, 0.45);
+      --color-btn-bg: #00f2fe;
+      --color-btn-text: #fff;
+      --color-btn-text-shadow: #000;
+      --color-btn-inset-shadow: #0a0524;
+      --color-layer-a: #00f2fe;
+      --color-layer-b: #7a3cff;
+      --color-overlay-text: #ffffff;
+      --color-overlay-glow: #00f2fe;
+      --color-overlay-shadow: rgba(0,0,0,0.5);
+      --color-overlay-highlight: rgba(0,242,254,0.3);
+
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      overflow: clip;
+      border: 2px solid var(--color-wrapper-border);
+      border-radius: var(--rad);
+      font-size: 1.05rem;
+      font-weight: 700;
+      filter: saturate(1.2) brightness(1.2);
+      box-shadow: 0 0 25px rgba(0, 242, 254, 0.25);
+      cursor: pointer;
+      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease;
+    }
+
+    .btn-wrapper:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 40px rgba(0, 242, 254, 0.5), 0 0 60px rgba(122, 60, 255, 0.3);
+    }
+
+    .gradient-btn {
+      position: relative;
+      z-index: 1;
+      padding: 14px 38px;
+      border: none;
+      border-radius: var(--rad);
+      font-family: inherit;
+      font-size: inherit;
+      font-weight: inherit;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #fff;
+      background: transparent;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .gradient-layer {
+      position: absolute;
+      pointer-events: none;
+      left: -160px;
+      width: 500%;
+      aspect-ratio: 1;
+      background: radial-gradient(
+        ellipse at 65% 180%,
+        var(--color-layer-a),
+        var(--color-layer-b),
+        var(--color-layer-a),
+        var(--color-layer-b)
+      );
+      mix-blend-mode: color-dodge;
+      animation: rotate 8s linear infinite;
+    }
+
+    @keyframes rotate {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    /* ========================================================
+       UIVERSE CLEVER CRAB 26 BUTTON
+       ======================================================== */
+    .crab-btn-wrapper .crab-button {
+      display: block;
+      position: relative;
+      width: 64px;
+      height: 64px;
+      margin: 0;
+      overflow: hidden;
+      outline: none;
+      background-color: transparent;
+      cursor: pointer;
+      border: 0;
+    }
+
+    .crab-btn-wrapper .crab-button:before {
+      content: "";
+      position: absolute;
+      border-radius: 50%;
+      inset: 6px;
+      border: 2px solid rgba(0, 242, 254, 0.4);
+      transition: opacity 0.4s cubic-bezier(0.77, 0, 0.175, 1) 80ms, transform 0.5s cubic-bezier(0.455, 0.03, 0.515, 0.955) 80ms;
+    }
+
+    .crab-btn-wrapper .crab-button:after {
+      content: "";
+      position: absolute;
+      border-radius: 50%;
+      inset: 6px;
+      border: 3px solid #00f2fe;
+      transform: scale(1.3);
+      transition: opacity 0.4s cubic-bezier(0.165, 0.84, 0.44, 1), transform 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      opacity: 0;
+    }
+
+    .crab-btn-wrapper .crab-button:hover:before {
+      opacity: 0;
+      transform: scale(0.7);
+    }
+
+    .crab-btn-wrapper .crab-button:hover:after {
+      opacity: 1;
+      transform: scale(1);
+      box-shadow: 0 0 20px rgba(0, 242, 254, 0.6);
+    }
+
+    .crab-btn-wrapper .button-box {
+      display: flex;
+      position: absolute;
+      top: 0;
+      left: 0;
+    }
+
+    .crab-btn-wrapper .button-elem {
+      display: block;
+      width: 26px;
+      height: 26px;
+      margin: 19px 15px 0 19px;
+      transform: rotate(360deg);
+      fill: #00f2fe;
+    }
+
+    .crab-btn-wrapper .crab-button:hover .button-box {
+      transition: 0.4s;
+      transform: translateX(-56px);
+    }
+
+    /* ========================================================
+       FEY.COM MACBOOK 3D PERSPECTIVE SCROLL
+       ======================================================== */
+    .macbook-container {
+      perspective: 1200px;
+      transform-style: preserve-3d;
+    }
+
+    .macbook-lid {
+      transform-origin: bottom center;
+      transition: transform 0.15s ease-out;
+      transform: rotateX(25deg);
+      will-change: transform;
+    }
+
+    .macbook-base {
+      transform-origin: top center;
+      transform: rotateX(60deg) translateZ(-10px);
+    }
+
+    /* ========================================================
+       ACETERNITY 3D ANIMATED PIN
+       ======================================================== */
+    .pin-beacon {
+      position: relative;
+    }
+    .pin-pulse {
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #00f2fe;
+      animation: pin-pulse-ring 2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+    }
+    @keyframes pin-pulse-ring {
+      0% { transform: scale(0.8); opacity: 1; }
+      100% { transform: scale(3.2); opacity: 0; }
+    }
+
+    /* ========================================================
+       3D INFINITE MARQUEE
+       ======================================================== */
+    .marquee-track {
+      display: flex;
+      width: max-content;
+      animation: marquee-scroll 28s linear infinite;
+    }
+    .marquee-track:hover {
+      animation-play-state: paused;
+    }
+    @keyframes marquee-scroll {
+      0% { transform: translateX(0%); }
+      100% { transform: translateX(-50%); }
+    }
+
+    /* ========================================================
+       SKEW-IN SPRING TEXT ENGINE
+       ======================================================== */
+    .skew-char {
+      display: inline-block;
+      transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.6s ease;
+      will-change: transform, opacity;
+    }
+
+    /* ========================================================
+       ACETERNITY FLOATING DOCK (macOS Spring Scale)
+       ======================================================== */
+    .dock-icon-item {
+      transition: width 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), height 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), transform 0.2s ease;
+      will-change: width, height, transform;
+    }
+  </style>
+</head>
+<body class="selection:bg-cyan-500 selection:text-black">
+
+  <!-- ========================================================
+       1. PRELOADER (Uiverse.io Hourglass Animation)
+       ======================================================== -->
+  <div id="preloader">
+    <svg aria-label="loader" role="img" height="60px" width="60px" viewBox="0 0 56 56" class="loader">
+      <clipPath id="sand-mound-top">
+        <path d="M 14.613 13.087 C 15.814 12.059 19.3 8.039 20.3 6.539 C 21.5 4.789 21.5 2.039 21.5 2.039 L 3 2.039 C 3 2.039 3 4.789 4.2 6.539 C 5.2 8.039 8.686 12.059 9.887 13.087 C 11 14.039 12.25 14.039 12.25 14.039 C 12.25 14.039 13.5 14.039 14.613 13.087 Z" class="loader__sand-mound-top"></path>
+      </clipPath>
+      <clipPath id="sand-mound-bottom">
+        <path d="M 14.613 20.452 C 15.814 21.48 19.3 25.5 20.3 27 C 21.5 28.75 21.5 31.5 21.5 31.5 L 3 31.5 C 3 31.5 3 28.75 4.2 27 C 5.2 25.5 8.686 21.48 9.887 20.452 C 11 19.5 12.25 19.5 12.25 19.5 C 12.25 19.5 13.5 19.5 14.613 20.452 Z" class="loader__sand-mound-bottom"></path>
+      </clipPath>
+      <g transform="translate(2,2)">
+        <g transform="rotate(-90,26,26)" stroke-linecap="round" stroke-dashoffset="153.94" stroke-dasharray="153.94 153.94" stroke="#00f2fe" fill="none">
+          <circle transform="rotate(0,26,26)" r="24.5" cy="26" cx="26" stroke-width="2.5" class="loader__motion-thick"></circle>
+          <circle transform="rotate(90,26,26)" r="24.5" cy="26" cx="26" stroke-width="1.75" class="loader__motion-medium"></circle>
+          <circle transform="rotate(180,26,26)" r="24.5" cy="26" cx="26" stroke-width="1" class="loader__motion-thin"></circle>
+        </g>
+        <g transform="translate(13.75,9.25)" class="loader__model">
+          <path d="M 1.5 2 L 23 2 C 23 2 22.5 8.5 19 12 C 16 15.5 13.5 13.5 13.5 16.75 C 13.5 20 16 18 19 21.5 C 22.5 25 23 31.5 23 31.5 L 1.5 31.5 C 1.5 31.5 2 25 5.5 21.5 C 8.5 18 11 20 11 16.75 C 11 13.5 8.5 15.5 5.5 12 C 2 8.5 1.5 2 1.5 2 Z" fill="#00f2fe"></path>
+          <g stroke-linecap="round" stroke="#00ffc4">
+            <line y2="20.75" x2="12" y1="15.75" x1="12" stroke-dasharray="0.25 33.75" stroke-width="1" class="loader__sand-grain-left"></line>
+            <line y2="21.75" x2="12.5" y1="16.75" x1="12.5" stroke-dasharray="0.25 33.75" stroke-width="1" class="loader__sand-grain-right"></line>
+            <line y2="31.5" x2="12.25" y1="18" x1="12.25" stroke-dasharray="0.5 107.5" stroke-width="1" class="loader__sand-drop"></line>
+            <line y2="31.5" x2="12.25" y1="14.75" x1="12.25" stroke-dasharray="54 54" stroke-width="1.5" class="loader__sand-fill"></line>
+            <line y2="31.5" x2="12" y1="16" x1="12" stroke-dasharray="1 107" stroke-width="1" stroke="#00f2fe" class="loader__sand-line-left"></line>
+            <line y2="31.5" x2="12.5" y1="16" x1="12.5" stroke-dasharray="12 96" stroke-width="1" stroke="#00f2fe" class="loader__sand-line-right"></line>
+            <g stroke-width="0" fill="#00ffc4">
+              <path d="M 12.25 15 L 15.392 13.486 C 21.737 11.168 22.5 2 22.5 2 L 2 2.013 C 2 2.013 2.753 11.046 9.009 13.438 L 12.25 15 Z" clip-path="url(#sand-mound-top)"></path>
+              <path d="M 12.25 18.5 L 15.392 20.014 C 21.737 22.332 22.5 31.5 22.5 31.5 L 2 31.487 C 2 31.487 2.753 22.454 9.009 20.062 Z" clip-path="url(#sand-mound-bottom)"></path>
+            </g>
+          </g>
+        </g>
+      </g>
+    </svg>
+    <p class="mt-4 font-mono text-xs uppercase tracking-widest text-cyan-400">Initializing Saxena Labs...</p>
+  </div>
+
+  <!-- ========================================================
+       2. THREE.JS WARP TUNNEL BACKGROUND (Ethereal & Subtle)
+       ======================================================== -->
+  <canvas id="tunnel-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-0"></canvas>
+
+  <!-- Soft Contrast Mask (Guarantees foreground cards & text are 100% crisp) -->
+  <div class="fixed inset-0 bg-[radial-gradient(ellipse_90%_80%_at_50%_35%,rgba(5,7,12,0.40),rgba(3,4,8,0.85))] pointer-events-none z-[1]"></div>
+
+  <!-- Ambient Light Streaks -->
+  <div class="fixed top-0 left-1/2 -translate-x-1/2 w-full max-w-7xl h-48 bg-gradient-to-b from-cyan-500/10 via-purple-500/5 to-transparent blur-3xl pointer-events-none z-[2]"></div>
+
+  <!-- ========================================================
+       3. CURSOR GHOST (Getlayers 6-Layer Motion Smear Trail)
+       ======================================================== -->
+  <div id="cursor-ghost-container" aria-hidden="true" class="pointer-events-none"></div>
+
+  <!-- ========================================================
+       SMART MOBILE APP BANNER (Auto-detects Mobile visitors)
+       ======================================================== -->
+  <div id="mobile-app-banner" class="fixed top-2 inset-x-3 z-[6000] hidden">
+    <div class="rounded-2xl bg-slate-900/95 border border-cyan-500/40 p-2.5 shadow-[0_8px_32px_rgba(6,182,212,0.3)] backdrop-blur-xl flex items-center justify-between gap-2.5">
+      <div class="flex items-center gap-2.5 overflow-hidden">
+        <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-cyan-400 to-blue-500 flex items-center justify-center flex-shrink-0 text-slate-950 font-black">
+          <i data-lucide="smartphone" class="w-4 h-4 text-slate-950"></i>
+        </div>
+        <div class="flex flex-col min-w-0">
+          <div class="flex items-center gap-1.5">
+            <span class="text-xs font-bold text-white tracking-tight truncate">VaultX Lite Android</span>
+            <span class="text-[9px] font-mono px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-bold uppercase">11.9MB</span>
+          </div>
+          <span class="text-[10px] text-slate-400 truncate">Zero-lag native OTT & utility app</span>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5 flex-shrink-0">
+        <a id="mobile-banner-btn" href="VaultX-Lite.apk" download="VaultX-Lite.apk" class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-cyan-400 to-blue-500 text-slate-950 text-xs font-extrabold hover:shadow-lg hover:shadow-cyan-500/30 transition-all flex items-center gap-1">
+          <span>Get APK</span>
+          <i data-lucide="download" class="w-3.5 h-3.5"></i>
+        </a>
+        <button onclick="dismissMobileBanner()" class="w-7 h-7 rounded-lg bg-white/5 hover:bg-white/10 flex items-center justify-center text-slate-400 hover:text-white transition-colors cursor-pointer">
+          <i data-lucide="x" class="w-3.5 h-3.5"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================
+       4. ACETERNITY FLOATING NAVBAR (Top-Pinned Glass Pill)
+       ======================================================== -->
+  <header id="floating-navbar" class="fixed top-6 inset-x-0 mx-auto max-w-fit z-[5000] transition-all duration-300">
+    <div class="flex items-center gap-2 rounded-full border border-white/10 bg-slate-950/80 px-3 py-1.5 shadow-2xl shadow-cyan-500/10 backdrop-blur-md">
+      
+      <!-- Brand Logo Emblem -->
+      <a href="#top" class="flex items-center gap-2 pl-2 pr-3 py-1 text-white hover:text-cyan-400 transition-colors">
+        <div class="w-7 h-7 rounded-lg bg-gradient-to-tr from-cyan-400 via-blue-500 to-purple-600 p-0.5 flex items-center justify-center">
+          <div class="w-full h-full bg-slate-950 rounded-[6px] flex items-center justify-center">
+            <span class="text-cyan-400 font-extrabold text-xs">S</span>
+          </div>
+        </div>
+        <span class="font-extrabold tracking-tight text-sm font-display hidden sm:inline-block">SAXENA <span class="text-cyan-400">LABS</span></span>
+      </a>
+
+      <!-- Nav Items -->
+      <nav class="flex items-center gap-1">
+        <a href="#ecosystem" class="flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-semibold text-slate-300 transition-colors hover:bg-white/10 hover:text-white">
+          <i data-lucide="layers" class="w-3.5 h-3.5 text-cyan-400"></i>
+          <span>Ecosystem</span>
+        </a>
+        <a href="#flagship" class="flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-semibold text-slate-300 transition-colors hover:bg-white/10 hover:text-white">
+          <i data-lucide="box" class="w-3.5 h-3.5 text-purple-400"></i>
+          <span>VaultX</span>
+        </a>
+        <a href="#personal-projects" class="flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-semibold text-slate-300 transition-colors hover:bg-white/10 hover:text-white">
+          <i data-lucide="cpu" class="w-3.5 h-3.5 text-amber-400"></i>
+          <span>Personal</span>
+        </a>
+        <a href="#founder" class="flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-semibold text-slate-300 transition-colors hover:bg-white/10 hover:text-white">
+          <i data-lucide="user" class="w-3.5 h-3.5 text-emerald-400"></i>
+          <span>Founder</span>
+        </a>
+        <a href="#connect" class="flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-semibold text-slate-300 transition-colors hover:bg-white/10 hover:text-white">
+          <i data-lucide="message-square" class="w-3.5 h-3.5 text-cyan-400"></i>
+          <span>Contact</span>
+        </a>
+      </nav>
+
+      <!-- Divider -->
+      <div class="h-4 w-px bg-white/15"></div>
+
+      <!-- Live Status Badge -->
+      <div class="flex items-center gap-2 pl-2 pr-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/20 text-cyan-300 text-xs font-mono">
+        <span class="w-2 h-2 rounded-full bg-cyan-400 animate-ping"></span>
+        <span>STATUS: LIVE</span>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- ========================================================
+       5. MAIN PAGE CONTENT (Relative Z-10)
+       ======================================================== -->
+  <main id="top" class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-32 pb-40">
+    
+    <!-- ----------------------------------------------------
+         HERO SECTION: SKEW-IN & ENCRYPTED TEXT + LIQUID BTN
+         ---------------------------------------------------- -->
+    <section class="text-center py-12 md:py-20 flex flex-col items-center">
+      
+      <!-- Top Pill -->
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-300 text-xs font-mono uppercase tracking-widest mb-8 shadow-lg shadow-cyan-500/10 hover:scale-105 transition-transform cursor-default">
+        <i data-lucide="sparkles" class="w-3.5 h-3.5 text-cyan-400"></i>
+        <span>Sanidhya Saxena's Digital Lab</span>
+      </div>
+
+      <!-- Main Headline (Skew-In & Encrypted Spring Text) -->
+      <h1 id="hero-title" class="text-5xl sm:text-7xl md:text-8xl font-black font-display tracking-tight text-white flex flex-wrap justify-center gap-x-3 mb-6 select-none cursor-pointer" title="Hover for Cyber Matrix Decryption">
+        <span class="skew-word inline-flex" data-word="SAXENA">
+          <span class="skew-char text-white">S</span><span class="skew-char text-white">A</span><span class="skew-char text-white">X</span><span class="skew-char text-white">E</span><span class="skew-char text-white">N</span><span class="skew-char text-white">A</span>
+        </span>
+        <span class="skew-word inline-flex" data-word="LABS">
+          <span class="skew-char text-cyan-400">L</span><span class="skew-char text-cyan-400">A</span><span class="skew-char text-cyan-400">B</span><span class="skew-char text-cyan-400">S</span>
+        </span>
+      </h1>
+
+      <!-- Subtitle -->
+      <p class="max-w-2xl mx-auto text-base sm:text-lg md:text-xl text-slate-300 font-light leading-relaxed mb-10">
+        Architecting <span class="text-cyan-400 font-semibold">hyper-futuristic 3D web ecosystems</span>, verified high-speed media vaults, and autonomous AI-powered software utilities.
+      </p>
+
+      <!-- CTA Buttons Row -->
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-6">
+        
+        <!-- Uiverse.io Neon Liquid Button (Breezy Zebra 94) -->
+        <a href="#flagship" class="btn-wrapper group">
+          <div class="gradient-layer" style="animation-delay: 0s; animation-duration: 18s;"></div>
+          <button class="gradient-btn font-mono">
+            <span>Explore The Ecosystem</span>
+            <i data-lucide="arrow-right" class="w-4 h-4 text-cyan-200 group-hover:translate-x-1 transition-transform"></i>
+          </button>
+        </a>
+
+        <!-- Magnetic Secondary Button -->
+        <a href="#founder" class="magnetic-btn px-8 py-3.5 rounded-full border border-white/15 bg-white/5 hover:bg-white/10 text-slate-200 text-sm font-semibold transition-all hover:border-cyan-400/50 flex items-center gap-2">
+          <i data-lucide="terminal" class="w-4 h-4 text-slate-400"></i>
+          <span>Meet The Founder</span>
+        </a>
+
+      </div>
+
+    </section>
+
+    <!-- ----------------------------------------------------
+         3D MARQUEE TICKER (Aceternity 3D Marquee)
+         ---------------------------------------------------- -->
+    <section class="my-16 overflow-hidden py-4 border-y border-white/10 bg-slate-950/75">
+      <div class="marquee-track flex items-center gap-8 font-mono text-xs uppercase tracking-widest text-slate-400">
+        <span class="flex items-center gap-2"><i data-lucide="zap" class="w-3.5 h-3.5 text-cyan-400"></i> THREE.JS 3D ENGINES</span>
+        <span class="text-white/20">•</span>
+        <span class="flex items-center gap-2"><i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-400"></i> ZERO-LOG PRIVACY VAULTS</span>
+        <span class="text-white/20">•</span>
+        <span class="flex items-center gap-2"><i data-lucide="cpu" class="w-3.5 h-3.5 text-purple-400"></i> AI AGENT WORKFLOWS</span>
+        <span class="text-white/20">•</span>
+        <span class="flex items-center gap-2"><i data-lucide="cloud" class="w-3.5 h-3.5 text-cyan-400"></i> CLOUDFLARE EDGE DEPLOYED</span>
+        <span class="text-white/20">•</span>
+        <span class="flex items-center gap-2"><i data-lucide="film" class="w-3.5 h-3.5 text-yellow-400"></i> 4K AD-FREE STREAMING</span>
+        <span class="text-white/20">•</span>
+        <span class="flex items-center gap-2"><i data-lucide="smartphone" class="w-3.5 h-3.5 text-pink-400"></i> PWA MOBILE NATIVE READY</span>
+        <span class="text-white/20">•</span>
+        <!-- Duplicate for continuous seamless loop -->
+        <span class="flex items-center gap-2"><i data-lucide="zap" class="w-3.5 h-3.5 text-cyan-400"></i> THREE.JS 3D ENGINES</span>
+        <span class="text-white/20">•</span>
+        <span class="flex items-center gap-2"><i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-400"></i> ZERO-LOG PRIVACY VAULTS</span>
+        <span class="text-white/20">•</span>
+        <span class="flex items-center gap-2"><i data-lucide="cpu" class="w-3.5 h-3.5 text-purple-400"></i> AI AGENT WORKFLOWS</span>
+        <span class="text-white/20">•</span>
+        <span class="flex items-center gap-2"><i data-lucide="cloud" class="w-3.5 h-3.5 text-cyan-400"></i> CLOUDFLARE EDGE DEPLOYED</span>
+        <span class="text-white/20">•</span>
+        <span class="flex items-center gap-2"><i data-lucide="film" class="w-3.5 h-3.5 text-yellow-400"></i> 4K AD-FREE STREAMING</span>
+        <span class="text-white/20">•</span>
+        <span class="flex items-center gap-2"><i data-lucide="smartphone" class="w-3.5 h-3.5 text-pink-400"></i> PWA MOBILE NATIVE READY</span>
+      </div>
+    </section>
+
+    <!-- ----------------------------------------------------
+         FLAGSHIP SHOWCASE: FEY.COM MACBOOK SCROLL (VaultX)
+         ---------------------------------------------------- -->
+    <section id="flagship" class="py-20">
+      
+      <div class="text-center mb-12">
+        <span class="text-xs font-mono uppercase tracking-widest text-cyan-400 bg-cyan-500/10 px-3 py-1 rounded-full border border-cyan-500/30">
+          Flagship Project 01
+        </span>
+        <h2 class="text-3xl sm:text-5xl font-extrabold font-display text-white mt-4 tracking-tight">
+          Vault<span class="text-cyan-400">X</span> Portal Showcase
+        </h2>
+        <p class="text-slate-400 max-w-xl mx-auto mt-2 text-sm sm:text-base">
+          Scroll down to open the interactive 3D MacBook preview running our curated streaming & media vault.
+        </p>
+      </div>
+
+      <!-- 3D Perspective MacBook Rig -->
+      <div class="macbook-container max-w-5xl mx-auto px-4">
+        
+        <!-- MacBook Screen Lid -->
+        <div id="macbook-lid" class="macbook-lid bg-[#0f172a] rounded-t-3xl border-4 border-slate-700/80 p-2 sm:p-3.5 shadow-2xl shadow-cyan-500/10 relative overflow-hidden aspect-[16/10]">
+          
+          <!-- Web Camera Notch -->
+          <div class="absolute top-2 left-1/2 -translate-x-1/2 w-14 h-3.5 bg-black rounded-b-xl flex items-center justify-center gap-2 z-20">
+            <span class="w-1.5 h-1.5 rounded-full bg-slate-800"></span>
+            <span class="w-1 h-1 rounded-full bg-emerald-500/80"></span>
+          </div>
+
+          <!-- Inside Screen: Live VaultX Showcase Mockup -->
+          <div class="w-full h-full rounded-2xl bg-[#05070c] relative overflow-hidden border border-white/10 flex flex-col justify-between p-6 sm:p-10">
+            
+            <!-- Cosmic Ambient Glow in Screen -->
+            <div class="absolute inset-0 bg-gradient-to-tr from-cyan-500/20 via-purple-600/10 to-transparent pointer-events-none"></div>
+
+            <!-- Screen Header -->
+            <div class="flex items-center justify-between relative z-10">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-cyan-400 to-purple-600 p-0.5">
+                  <div class="w-full h-full bg-slate-950 rounded-[10px] flex items-center justify-center font-bold text-cyan-400">V</div>
+                </div>
+                <div>
+                  <h3 class="font-bold text-white text-base sm:text-lg">VaultX Engine</h3>
+                  <p class="text-xs text-slate-400">Curated Tech & Media Vault by Saxena</p>
+                </div>
+              </div>
+
+              <!-- Clever Crab 26 Launch Button (Uiverse.io) -->
+              <div class="crab-btn-wrapper">
+                <button onclick="openVaultXModal()" title="Launch VaultX Options" class="crab-button flex items-center justify-center cursor-pointer border-none bg-transparent">
+                  <div class="button-box">
+                    <span class="button-elem">
+                      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" class="arrow-icon">
+                        <path d="M5 13h11.86l-5.43 5.43L13 20l8-8-8-8-1.57 1.57L16.86 11H5v2z"></path>
+                      </svg>
+                    </span>
+                    <span class="button-elem">
+                      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" class="arrow-icon">
+                        <path d="M5 13h11.86l-5.43 5.43L13 20l8-8-8-8-1.57 1.57L16.86 11H5v2z"></path>
+                      </svg>
+                    </span>
+                  </div>
+                </button>
+              </div>
+            </div>
+
+            <!-- Screen Center Preview Info -->
+            <div class="relative z-10 max-w-lg my-auto">
+              <span class="inline-block px-2.5 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 text-xs font-mono uppercase tracking-wider mb-2">Live Cloudflare Deployment</span>
+              <h4 class="text-xl sm:text-3xl font-extrabold text-white leading-tight">25+ Verified 4K Portals, Ad-Free Tools & Secret Utilities</h4>
+              <p class="text-xs sm:text-sm text-slate-400 mt-2">Equipped with 3D WebGL glass tiles, living aurora silk motion, and instant Google Sheets real-time cloud synchronization.</p>
+            </div>
+
+            <!-- Screen Footer -->
+            <div class="flex items-center justify-between text-xs font-mono text-slate-400 relative z-10 pt-4 border-t border-white/10">
+              <span class="flex items-center gap-1.5 text-emerald-400">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                vaultx-bysanidhya.pages.dev
+              </span>
+              <span class="text-cyan-400 font-bold hover:underline cursor-pointer" onclick="openVaultXModal()">Choose Web or Mobile APK ↗</span>
+            </div>
+
+          </div>
+
+        </div>
+
+        <!-- MacBook Base & Keyboard Chassis -->
+        <div class="macbook-base h-7 sm:h-9 bg-slate-800 rounded-b-2xl border-t border-slate-600 shadow-2xl relative flex items-center justify-center">
+          <div class="w-28 sm:w-36 h-2 bg-slate-900 rounded-b-md"></div>
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- ----------------------------------------------------
+         ECOSYSTEM PROJECTS GRID (Aceternity 3D Animated Pins)
+         ---------------------------------------------------- -->
+    <section id="ecosystem" class="py-20">
+      
+      <div class="text-center mb-16">
+        <span class="text-xs font-mono uppercase tracking-widest text-purple-400 bg-purple-500/10 px-3 py-1 rounded-full border border-purple-500/30">
+          The Laboratory Grid
+        </span>
+        <h2 class="text-3xl sm:text-5xl font-extrabold font-display text-white mt-4 tracking-tight">
+          Active & Upcoming Ecosystem
+        </h2>
+        <p class="text-slate-400 max-w-xl mx-auto mt-2 text-sm sm:text-base">
+          Software architectures crafted for speed, minimalism, and futuristic utility.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
+        
+        <!-- Project 1: VaultX (Live) -->
+        <div onclick="openVaultXModal()" class="glass-panel rounded-3xl p-7 flex flex-col justify-between group transition-all duration-300 relative overflow-hidden cursor-pointer hover:border-cyan-500/50 hover:shadow-[0_0_35px_rgba(6,182,212,0.2)]">
+          <!-- Aceternity 3D Animated Pin Beacon -->
+          <div class="flex items-center justify-between mb-6">
+            <div class="pin-beacon flex items-center gap-2">
+              <span class="pin-pulse"></span>
+              <span class="w-3 h-3 rounded-full bg-cyan-400 relative z-10"></span>
+              <span class="text-[11px] font-mono text-cyan-400 tracking-wider">PIN: 28.61° N • 77.20° E</span>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-xs font-mono font-bold uppercase">LIVE 🟢</span>
+          </div>
+
+          <div>
+            <div class="flex items-center gap-2">
+              <h3 class="text-2xl font-bold text-white group-hover:text-cyan-300 transition-colors">VaultX Ecosystem</h3>
+              <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 font-bold uppercase">Web + APK</span>
+            </div>
+            <p class="text-sm text-slate-400 mt-2.5 leading-relaxed">
+              High-speed verified directory for ad-free 4K OTT portals, student study materials, dev toolkits, and secret web utilities. Click to choose Web or Mobile APK.
+            </p>
+          </div>
+
+          <div class="mt-8 pt-6 border-t border-white/10 flex flex-wrap items-center justify-between gap-3" onclick="event.stopPropagation()">
+            <span class="text-xs font-mono text-slate-500">v2.4 • Web & Mobile</span>
+            <div class="flex items-center gap-2">
+              <a href="https://vaultx-bysanidhya.pages.dev/" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-white/5 hover:bg-cyan-500/20 border border-white/10 hover:border-cyan-500/30 text-xs font-bold text-cyan-400 flex items-center gap-1 transition-all">
+                <span>Web</span>
+                <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+              </a>
+              <a href="VaultX-Lite.apk" download="VaultX-Lite.apk" class="px-3 py-1.5 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 text-xs font-bold text-emerald-400 flex items-center gap-1 transition-all">
+                <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
+                <span>APK</span>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Project 2: Aether AI Studio (In Lab) -->
+        <div class="glass-panel rounded-3xl p-7 flex flex-col justify-between group transition-all duration-300 relative overflow-hidden">
+          <div class="flex items-center justify-between mb-6">
+            <div class="pin-beacon flex items-center gap-2">
+              <span class="pin-pulse"></span>
+              <span class="w-3 h-3 rounded-full bg-purple-400 relative z-10"></span>
+              <span class="text-[11px] font-mono text-purple-400 tracking-wider">PIN: LAB-NODE-02</span>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-purple-500/10 text-purple-400 border border-purple-500/20 text-xs font-mono font-bold uppercase">IN LAB 🧪</span>
+          </div>
+
+          <div>
+            <h3 class="text-2xl font-bold text-white group-hover:text-purple-300 transition-colors">Aether AI Studio</h3>
+            <p class="text-sm text-slate-400 mt-2.5 leading-relaxed">
+              Autonomous browser workflows, programmatic agent orchestration, and automated intelligence pipelines designed for creators.
+            </p>
+          </div>
+
+          <div class="mt-8 pt-6 border-t border-white/10 flex items-center justify-between">
+            <span class="text-xs font-mono text-slate-500">Architecture Phase</span>
+            <span class="text-xs font-bold text-purple-400">Releasing Soon</span>
+          </div>
+        </div>
+
+        <!-- Project 3: Nexus PrivSec (Upcoming) -->
+        <div class="glass-panel rounded-3xl p-7 flex flex-col justify-between group transition-all duration-300 relative overflow-hidden">
+          <div class="flex items-center justify-between mb-6">
+            <div class="pin-beacon flex items-center gap-2">
+              <span class="pin-pulse"></span>
+              <span class="w-3 h-3 rounded-full bg-emerald-400 relative z-10"></span>
+              <span class="text-[11px] font-mono text-emerald-400 tracking-wider">PIN: ENCRYPT-03</span>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-blue-500/10 text-blue-400 border border-blue-500/20 text-xs font-mono font-bold uppercase">Q1 2027 🛸</span>
+          </div>
+
+          <div>
+            <h3 class="text-2xl font-bold text-white group-hover:text-emerald-300 transition-colors">Nexus PrivSec</h3>
+            <p class="text-sm text-slate-400 mt-2.5 leading-relaxed">
+              Zero-log disposable mailboxes, client-side cryptographic text scrambling, and self-destructing data transmission pipes.
+            </p>
+          </div>
+
+          <div class="mt-8 pt-6 border-t border-white/10 flex items-center justify-between">
+            <span class="text-xs font-mono text-slate-500">AES-256 Protocol</span>
+            <span class="text-xs font-bold text-emerald-400">In Design</span>
+          </div>
+        </div>
+
+        <!-- Project 4: OmniDrop P2P (Planned) -->
+        <div class="glass-panel rounded-3xl p-7 flex flex-col justify-between group transition-all duration-300 relative overflow-hidden">
+          <div class="flex items-center justify-between mb-6">
+            <div class="pin-beacon flex items-center gap-2">
+              <span class="pin-pulse"></span>
+              <span class="w-3 h-3 rounded-full bg-amber-400 relative z-10"></span>
+              <span class="text-[11px] font-mono text-amber-400 tracking-wider">PIN: P2P-MESH-04</span>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-amber-500/10 text-amber-400 border border-amber-500/20 text-xs font-mono font-bold uppercase">PLANNED ⚡</span>
+          </div>
+
+          <div>
+            <h3 class="text-2xl font-bold text-white group-hover:text-amber-300 transition-colors">OmniDrop P2P</h3>
+            <p class="text-sm text-slate-400 mt-2.5 leading-relaxed">
+              Zero-install local Wi-Fi file sharing across Android, Windows, Mac & Linux. WebRTC mesh transfer with zero file size limits or cloud compression.
+            </p>
+          </div>
+
+          <div class="mt-8 pt-6 border-t border-white/10 flex items-center justify-between">
+            <span class="text-xs font-mono text-slate-500">WebRTC Protocol</span>
+            <span class="text-xs font-bold text-amber-400">In Roadmap</span>
+          </div>
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- ====================================================
+         PERSONAL R&D & HARDWARE LABS (Private / Studio Projects)
+         ==================================================== -->
+    <section id="personal-projects" class="py-20 relative">
+      
+      <div class="text-center mb-16">
+        <span class="text-xs font-mono uppercase tracking-widest text-amber-400 bg-amber-500/10 px-3 py-1 rounded-full border border-amber-500/30">
+          Personal Laboratory • R&D
+        </span>
+        <h2 class="text-3xl sm:text-5xl font-extrabold font-display text-white mt-4 tracking-tight">
+          Personal Projects & Hardware Lab
+        </h2>
+        <p class="text-slate-400 max-w-2xl mx-auto mt-2 text-sm sm:text-base">
+          Specialized internal utilities, hardware reverse-engineering, and experimental IoT suites built exclusively for personal workflows, studio lighting, and high-frequency automation.
+        </p>
+      </div>
+
+      <!-- Personal Projects Container -->
+      <div class="max-w-5xl mx-auto space-y-8">
+        
+        <!-- Card 1: Neon Magic Lantern OS (Hardware BLE) -->
+        <div class="glass-panel rounded-3xl p-6 sm:p-10 border border-amber-500/25 bg-slate-950/75 relative overflow-hidden group hover:border-amber-400/50 hover:shadow-[0_0_60px_rgba(245,158,11,0.18)] transition-all duration-300">
+          
+          <!-- Ambient Top Corner Glow -->
+          <div class="absolute -top-24 -right-24 w-64 h-64 bg-amber-500/10 rounded-full blur-3xl pointer-events-none group-hover:bg-amber-500/20 transition-all"></div>
+          <div class="absolute -bottom-24 -left-24 w-64 h-64 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none group-hover:bg-cyan-500/20 transition-all"></div>
+
+          <!-- Header Row: Pin beacon + Badges -->
+          <div class="flex flex-wrap items-center justify-between gap-4 mb-8">
+            <div class="flex items-center gap-3">
+              <div class="pin-beacon flex items-center gap-2">
+                <span class="w-3 h-3 rounded-full bg-amber-400 relative z-10 animate-pulse"></span>
+                <span class="text-[11px] font-mono text-amber-400 tracking-wider">PIN: LAB-HARDWARE-01 • STUDIO AMBIENCE</span>
+              </div>
+            </div>
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-1 rounded-lg bg-rose-500/10 text-rose-400 border border-rose-500/20 text-xs font-mono font-bold uppercase flex items-center gap-1.5">
+                  <i data-lucide="lock" class="w-3 h-3"></i> PRIVATE LAB R&D
+                </span>
+                <span class="px-2.5 py-1 rounded-lg bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 text-xs font-mono font-bold uppercase">BLE 5.0 ⚡</span>
+                <span class="px-2.5 py-1 rounded-lg bg-amber-500/10 text-amber-400 border border-amber-500/20 text-xs font-mono font-bold uppercase">STUDIO HARDWARE</span>
+              </div>
+          </div>
+
+          <!-- Main Content Grid -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            
+            <!-- Left Column: Title & Description -->
+            <div class="lg:col-span-7 flex flex-col gap-4">
+              <div class="flex items-center gap-3">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-amber-500/20 via-orange-500/20 to-cyan-500/20 border border-amber-500/30 flex items-center justify-center text-amber-400 shadow-lg shadow-amber-500/10">
+                  <i data-lucide="sparkles" class="w-6 h-6"></i>
+                </div>
+                <div>
+                  <h3 class="text-2xl sm:text-3xl font-extrabold text-white group-hover:text-amber-300 transition-colors">
+                    Neon Magic Lantern OS
+                  </h3>
+                  <span class="text-xs font-mono text-slate-400">Hardware Web-Bluetooth Ambient Light Controller</span>
+                </div>
+              </div>
+
+              <p class="text-sm sm:text-base text-slate-300 leading-relaxed mt-1">
+                Custom-engineered hardware controller designed to replace proprietary Chinese Bluetooth apps with a high-performance desktop Web Bluetooth PWA. Directly commands BLE 4.0/5.0 LED strips with microsecond queue pacing and zero cloud latency.
+              </p>
+
+              <!-- Architecture Key Highlights -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-2">
+                <div class="p-3 rounded-xl bg-white/[0.03] border border-white/5 flex items-start gap-2.5">
+                  <i data-lucide="cpu" class="w-4 h-4 text-amber-400 shrink-0 mt-0.5"></i>
+                  <div>
+                    <h5 class="text-xs font-bold text-white">20ms BLE Queue</h5>
+                    <p class="text-[11px] text-slate-400 mt-0.5">Microsecond paced FIFO dispatcher preventing GATT congestion.</p>
+                  </div>
+                </div>
+                <div class="p-3 rounded-xl bg-white/[0.03] border border-white/5 flex items-start gap-2.5">
+                  <i data-lucide="monitor" class="w-4 h-4 text-cyan-400 shrink-0 mt-0.5"></i>
+                  <div>
+                    <h5 class="text-xs font-bold text-white">30-FPS Web Worker</h5>
+                    <p class="text-[11px] text-slate-400 mt-0.5">Continuous Ambilight screen tracking even when tab is minimized.</p>
+                  </div>
+                </div>
+                <div class="p-3 rounded-xl bg-white/[0.03] border border-white/5 flex items-start gap-2.5">
+                  <i data-lucide="music" class="w-4 h-4 text-purple-400 shrink-0 mt-0.5"></i>
+                  <div>
+                    <h5 class="text-xs font-bold text-white">Web Audio DJ Pad</h5>
+                    <p class="text-[11px] text-slate-400 mt-0.5">Sub-bass beat detection & keyboard rave strobe sequencer.</p>
+                  </div>
+                </div>
+                <div class="p-3 rounded-xl bg-white/[0.03] border border-white/5 flex items-start gap-2.5">
+                  <i data-lucide="palette" class="w-4 h-4 text-emerald-400 shrink-0 mt-0.5"></i>
+                  <div>
+                    <h5 class="text-xs font-bold text-white">Continuous Wheel</h5>
+                    <p class="text-[11px] text-slate-400 mt-0.5">Smooth cursor dragging without radio lockup or dropped packets.</p>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+
+            <!-- Right Column: Interactive Actions & Status -->
+            <div class="lg:col-span-5 flex flex-col justify-between gap-6 p-6 rounded-2xl bg-white/[0.02] border border-white/10">
+              <div>
+                <span class="text-[11px] font-mono text-slate-400 uppercase tracking-widest">Hardware Target</span>
+                <div class="mt-2.5 flex items-center justify-between text-xs font-mono">
+                  <span class="text-slate-300">Device Protocol:</span>
+                  <span class="text-amber-300 font-bold">MELK-OA10 / ELK-BLEDOM</span>
+                </div>
+                <div class="mt-1.5 flex items-center justify-between text-xs font-mono">
+                  <span class="text-slate-300">GATT Service:</span>
+                  <span class="text-cyan-400 font-bold">0xFFF0 (Char 0xFFF3)</span>
+                </div>
+                <div class="mt-1.5 flex items-center justify-between text-xs font-mono">
+                  <span class="text-slate-300">Deployment Target:</span>
+                  <span class="text-emerald-400 font-bold">Standalone Desktop PWA</span>
+                </div>
+                <div class="mt-1.5 flex items-center justify-between text-xs font-mono">
+                  <span class="text-slate-300">Cloud Sync:</span>
+                  <span class="text-slate-400">Zero Cloud / 100% Local BLE</span>
+                </div>
+              </div>
+
+              <!-- Studio Showcase Media Card (Mockup / Preview Reel) -->
+              <div class="rounded-2xl border border-white/10 bg-slate-900/80 p-4 overflow-hidden relative group/preview">
+                <div class="flex items-center justify-between pb-3 border-b border-white/10 text-xs font-mono">
+                  <span class="flex items-center gap-2 text-slate-300">
+                    <span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
+                    Studio Hardware Preview
+                  </span>
+                  <span class="text-[11px] text-amber-400 bg-amber-400/10 px-2 py-0.5 rounded border border-amber-400/20">
+                    Private Device
+                  </span>
+                </div>
+                
+                <!-- Visual Mockup Frame with Live Neon Glow & Voice Sync Representation -->
+                <div class="mt-3.5 h-36 rounded-xl bg-gradient-to-br from-slate-950 via-slate-900 to-amber-950/30 border border-white/5 relative overflow-hidden flex flex-col items-center justify-center p-4">
+                  <!-- Ambient Diffuser Glow Bar -->
+                  <div class="w-full h-3 rounded-full bg-gradient-to-r from-cyan-400 via-pink-500 to-amber-400 shadow-[0_0_25px_rgba(244,63,94,0.6)] animate-pulse"></div>
+                  
+                  <div class="mt-4 flex items-center gap-3">
+                    <div class="px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 flex items-center gap-2 text-xs font-mono text-slate-300">
+                      <span class="text-rose-400">🎙️ AI Voice</span>
+                      <span class="text-slate-500">|</span>
+                      <span class="text-cyan-400">⚡ 20ms BLE</span>
+                      <span class="text-slate-500">|</span>
+                      <span class="text-amber-400">🌊 300+ Modes</span>
+                    </div>
+                  </div>
+                  
+                  <div class="text-[11px] text-slate-400 mt-3 font-mono text-center">
+                    "Red karo" • "Water flow" • "Turn off" • Sub-bass Ambient
+                  </div>
+                </div>
+
+                <div class="mt-3 flex items-center justify-between text-[11px] font-mono text-slate-500">
+                  <span>Physical Unit: Desk Neon Strip</span>
+                  <span class="text-emerald-400 flex items-center gap-1">
+                    <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> Paired to Studio PC
+                  </span>
+                </div>
+              </div>
+
+              <!-- Action Buttons (No External Public Link) -->
+              <div class="flex flex-col gap-2.5 pt-2 border-t border-white/10">
+                <button onclick="openLanternModal()" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-amber-400 via-orange-500 to-amber-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 shadow-lg shadow-amber-500/20 hover:shadow-amber-500/40 transition-all cursor-pointer">
+                  <i data-lucide="play-circle" class="w-4 h-4 fill-slate-950"></i>
+                  <span>Watch System Architecture &amp; Demo</span>
+                </button>
+                <div class="text-center text-[11px] font-mono text-slate-500 flex items-center justify-center gap-1.5">
+                  <i data-lucide="lock" class="w-3 h-3 text-rose-400"></i>
+                  <span>Personal Studio Setup • Direct hardware web links are restricted</span>
+                </div>
+              </div>
+
+            </div>
+
+          </div>
+
+        </div>
+
+        <!-- Card 2: CineSheet (Personal Watchlist & OTT Tracker PWA) -->
+        <div class="glass-panel rounded-3xl p-6 sm:p-10 border border-rose-500/25 bg-slate-950/75 relative overflow-hidden group hover:border-amber-400/50 hover:shadow-[0_0_60px_rgba(244,63,94,0.18)] transition-all duration-300">
+
+          <!-- Ambient Top Corner Glow -->
+          <div class="absolute -top-24 -right-24 w-64 h-64 bg-rose-500/10 rounded-full blur-3xl pointer-events-none group-hover:bg-rose-500/20 transition-all"></div>
+          <div class="absolute -bottom-24 -left-24 w-64 h-64 bg-amber-500/10 rounded-full blur-3xl pointer-events-none group-hover:bg-amber-500/20 transition-all"></div>
+
+          <!-- Header Row: Pin beacon + Badges -->
+          <div class="flex flex-wrap items-center justify-between gap-4 mb-8">
+            <div class="flex items-center gap-3">
+              <div class="pin-beacon flex items-center gap-2">
+                <span class="w-3 h-3 rounded-full bg-rose-400 relative z-10 animate-pulse"></span>
+                <span class="text-[11px] font-mono text-rose-400 tracking-wider">PIN: LAB-PERSONAL-02 • MEDIA &amp; OTT OS</span>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-xs font-mono font-bold uppercase flex items-center gap-1.5">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> LIVE PWA
+              </span>
+              <span class="px-2.5 py-1 rounded-lg bg-amber-500/10 text-amber-400 border border-amber-500/20 text-xs font-mono font-bold uppercase">145+ TITLES</span>
+              <span class="px-2.5 py-1 rounded-lg bg-rose-500/10 text-rose-400 border border-rose-500/20 text-xs font-mono font-bold uppercase">PERSONAL UTILITY</span>
+            </div>
+          </div>
+
+          <!-- Main Content Grid -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+
+            <!-- Left Column: Title & Description -->
+            <div class="lg:col-span-7 flex flex-col gap-4">
+              <div class="flex items-center gap-3">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-rose-500/20 via-amber-500/20 to-orange-500/20 border border-amber-500/30 flex items-center justify-center text-amber-400 shadow-lg shadow-rose-500/10">
+                  <i data-lucide="clapperboard" class="w-6 h-6"></i>
+                </div>
+                <div>
+                  <h3 class="text-2xl sm:text-3xl font-extrabold text-white group-hover:text-amber-300 transition-colors">
+                    CineSheet
+                  </h3>
+                  <span class="text-xs font-mono text-slate-400">Personal Watchlist, IMDb Lookup &amp; India OTT Tracker</span>
+                </div>
+              </div>
+
+              <p class="text-sm sm:text-base text-slate-300 leading-relaxed mt-1">
+                Installable Web App built on Cloudflare Workers to organize K-Dramas, Indian Cinema, Hollywood Movies &amp; Web Series. Features 1-click keyless IMDb + JustWatch India OTT auto-tagging, optimized posters, and two-way Google Sheets sync.
+              </p>
+
+              <!-- Architecture Key Highlights -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-2">
+                <div class="p-3 rounded-xl bg-white/[0.03] border border-white/5 flex items-start gap-2.5">
+                  <i data-lucide="zap" class="w-4 h-4 text-amber-400 shrink-0 mt-0.5"></i>
+                  <div>
+                    <h5 class="text-xs font-bold text-white">1-Click IMDb &amp; OTT Lookup</h5>
+                    <p class="text-[11px] text-slate-400 mt-0.5">Auto-fetches posters, genres, ratings &amp; India streaming platforms.</p>
+                  </div>
+                </div>
+                <div class="p-3 rounded-xl bg-white/[0.03] border border-white/5 flex items-start gap-2.5">
+                  <i data-lucide="layers" class="w-4 h-4 text-rose-400 shrink-0 mt-0.5"></i>
+                  <div>
+                    <h5 class="text-xs font-bold text-white">OTT Wise Shelving</h5>
+                    <p class="text-[11px] text-slate-400 mt-0.5">Pre-tagged across JioHotstar, Netflix, Prime Video, Apple TV+ &amp; more.</p>
+                  </div>
+                </div>
+                <div class="p-3 rounded-xl bg-white/[0.03] border border-white/5 flex items-start gap-2.5">
+                  <i data-lucide="cloud" class="w-4 h-4 text-emerald-400 shrink-0 mt-0.5"></i>
+                  <div>
+                    <h5 class="text-xs font-bold text-white">Google Sheets 2-Way Sync</h5>
+                    <p class="text-[11px] text-slate-400 mt-0.5">Bidirectional cloud backup &amp; cross-device library merge via Apps Script.</p>
+                  </div>
+                </div>
+                <div class="p-3 rounded-xl bg-white/[0.03] border border-white/5 flex items-start gap-2.5">
+                  <i data-lucide="smartphone" class="w-4 h-4 text-cyan-400 shrink-0 mt-0.5"></i>
+                  <div>
+                    <h5 class="text-xs font-bold text-white">Installable Edge PWA</h5>
+                    <p class="text-[11px] text-slate-400 mt-0.5">Standalone mobile/PC app with lightweight SX500 posters &amp; offline shell.</p>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+
+            <!-- Right Column: Specs & Live Launch -->
+            <div class="lg:col-span-5 flex flex-col justify-between gap-6 p-6 rounded-2xl bg-white/[0.02] border border-white/10">
+              <div>
+                <span class="text-[11px] font-mono text-slate-400 uppercase tracking-widest">Deployment Specs</span>
+                <div class="mt-2.5 flex items-center justify-between text-xs font-mono">
+                  <span class="text-slate-300">Edge Runtime:</span>
+                  <span class="text-amber-300 font-bold">Cloudflare Workers</span>
+                </div>
+                <div class="mt-1.5 flex items-center justify-between text-xs font-mono">
+                  <span class="text-slate-300">Data Enrichment:</span>
+                  <span class="text-cyan-400 font-bold">IMDb + JustWatch IN</span>
+                </div>
+                <div class="mt-1.5 flex items-center justify-between text-xs font-mono">
+                  <span class="text-slate-300">App Format:</span>
+                  <span class="text-emerald-400 font-bold">Installable Web App (PWA)</span>
+                </div>
+                <div class="mt-1.5 flex items-center justify-between text-xs font-mono">
+                  <span class="text-slate-300">Cloud Storage:</span>
+                  <span class="text-slate-400">Local + Google Sheets</span>
+                </div>
+              </div>
+
+              <!-- Preview Card -->
+              <div class="rounded-2xl border border-white/10 bg-slate-900/80 p-4 overflow-hidden relative">
+                <div class="flex items-center justify-between pb-3 border-b border-white/10 text-xs font-mono">
+                  <span class="flex items-center gap-2 text-slate-300">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    Live Watchlist Stack
+                  </span>
+                  <span class="text-[11px] text-amber-300 bg-amber-400/10 px-2 py-0.5 rounded border border-amber-400/20">
+                    145 Preloaded
+                  </span>
+                </div>
+
+                <div class="mt-3.5 h-36 rounded-xl bg-gradient-to-br from-slate-950 via-slate-900 to-rose-950/30 border border-white/5 relative overflow-hidden flex flex-col items-center justify-center p-4">
+                  <div class="w-full h-2.5 rounded-full bg-gradient-to-r from-rose-500 via-amber-400 to-orange-500 shadow-[0_0_20px_rgba(245,158,11,0.5)]"></div>
+
+                  <div class="mt-4 flex flex-wrap items-center justify-center gap-2 text-[11px] font-mono text-slate-300">
+                    <span class="px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-indigo-300">JioHotstar (65)</span>
+                    <span class="px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-rose-300">Netflix (56)</span>
+                    <span class="px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-cyan-300">Prime (17)</span>
+                  </div>
+
+                  <div class="text-[11px] text-slate-400 mt-3 font-mono text-center">
+                    K-Dramas • Indian Movies • Series • OTT Wise
+                  </div>
+                </div>
+
+                <div class="mt-3 flex items-center justify-between text-[11px] font-mono text-slate-500">
+                  <span>cinesheet.saxenasanidhya48.workers.dev</span>
+                  <span class="text-emerald-400 flex items-center gap-1">
+                    <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> Ready
+                  </span>
+                </div>
+              </div>
+
+              <!-- Action Button -->
+              <div class="flex flex-col gap-2.5 pt-2 border-t border-white/10">
+                <a href="https://cinesheet.saxenasanidhya48.workers.dev/" target="_blank" rel="noopener noreferrer" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-rose-500 via-amber-500 to-orange-500 hover:from-rose-400 hover:to-orange-400 text-slate-950 text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 shadow-lg shadow-amber-500/20 hover:shadow-amber-500/40 transition-all">
+                  <i data-lucide="external-link" class="w-4 h-4"></i>
+                  <span>Launch CineSheet Web App</span>
+                </a>
+                <div class="text-center text-[11px] font-mono text-slate-500 flex items-center justify-center gap-1.5">
+                  <i data-lucide="smartphone" class="w-3 h-3 text-amber-400"></i>
+                  <span>Supports 1-Click Mobile &amp; Desktop PWA Install</span>
+                </div>
+              </div>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- ----------------------------------------------------
+         BENTO GRID: FOUNDER & LAB DIAGNOSTICS (Aceternity Bento)
+         ---------------------------------------------------- -->
+    <section id="founder" class="py-20">
+      
+      <div class="text-center mb-16">
+        <span class="text-xs font-mono uppercase tracking-widest text-emerald-400 bg-emerald-500/10 px-3 py-1 rounded-full border border-emerald-500/30">
+          The Craftsman
+        </span>
+        <h2 class="text-3xl sm:text-5xl font-extrabold font-display text-white mt-4 tracking-tight">
+          About Sanidhya Saxena
+        </h2>
+        <p class="text-slate-400 max-w-xl mx-auto mt-2 text-sm sm:text-base">
+          Full-Stack Creative Developer & Systems Architect behind Saxena Labs.
+        </p>
+      </div>
+
+      <!-- Bento Grid Layout -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        
+        <!-- Cell 1: Big Founder Profile Card (2 Columns on MD) -->
+        <div class="md:col-span-2 glass-panel rounded-3xl p-8 sm:p-10 flex flex-col sm:flex-row items-center gap-8 relative overflow-hidden">
+          
+          <!-- Avatar with Glow Ring -->
+          <div class="w-36 h-36 sm:w-44 sm:h-44 rounded-2xl p-1 bg-gradient-to-tr from-cyan-400 via-blue-500 to-purple-600 flex-shrink-0 shadow-2xl shadow-cyan-500/20">
+            <img src="profile.jpg" alt="Sanidhya Saxena" class="w-full h-full object-cover rounded-xl bg-slate-900" onerror="this.src='https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80'">
+          </div>
+
+          <!-- Bio Content -->
+          <div class="text-center sm:text-left">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/20 text-cyan-300 text-xs font-mono mb-3">
+              <span class="w-2 h-2 rounded-full bg-cyan-400 animate-ping"></span>
+              <span>Founder & Systems Architect</span>
+            </div>
+            <h3 class="text-3xl font-extrabold font-display text-white">Sanidhya Saxena</h3>
+            <p class="text-sm text-slate-300 mt-3 leading-relaxed">
+              Passionate about bridging cutting-edge 3D graphics (Three.js/WebGL), lightning-fast edge infrastructure (Cloudflare), and zero-friction digital utility. Building independent software products that respect user attention and privacy.
+            </p>
+
+            <!-- Quick Social Badges -->
+            <div class="flex flex-wrap items-center justify-center sm:justify-start gap-3 mt-6">
+              <a href="https://instagram.com/sanidhyalabs" target="_blank" rel="noopener noreferrer" class="px-3.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-slate-300 hover:text-white flex items-center gap-1.5 transition-colors">
+                <i data-lucide="instagram" class="w-3.5 h-3.5 text-pink-400"></i>
+                <span>@sanidhyalabs</span>
+              </a>
+              <a href="https://github.com/saxenasanidhya48-pixel" target="_blank" rel="noopener noreferrer" class="px-3.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-slate-300 hover:text-white flex items-center gap-1.5 transition-colors">
+                <i data-lucide="github" class="w-3.5 h-3.5 text-slate-200"></i>
+                <span>GitHub</span>
+              </a>
+              <a href="mailto:saxenasanidhya48@gmail.com" class="px-3.5 py-1.5 rounded-xl bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-500/30 text-xs font-medium text-cyan-300 flex items-center gap-1.5 transition-colors">
+                <i data-lucide="mail" class="w-3.5 h-3.5 text-cyan-400"></i>
+                <span>Email Direct</span>
+              </a>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Cell 2: Engineering Philosophy -->
+        <div class="glass-panel rounded-3xl p-8 flex flex-col justify-between">
+          <div>
+            <div class="w-10 h-10 rounded-xl bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center mb-4">
+              <i data-lucide="cpu" class="w-5 h-5 text-cyan-400"></i>
+            </div>
+            <h4 class="text-xl font-bold text-white">Zero-Bloat Philosophy</h4>
+            <p class="text-xs text-slate-400 mt-2.5 leading-relaxed">
+              Every website and app built in Saxena Labs runs at native 60–120 FPS. Zero third-party trackers, zero heavy bloated frameworks, and 100% hardware-accelerated code.
+            </p>
+          </div>
+          <div class="mt-6 pt-4 border-t border-white/10 text-[11px] font-mono text-cyan-400">
+            OPTIMIZATION: 100/100 LIGHTHOUSE
+          </div>
+        </div>
+
+        <!-- Cell 3: Realtime Lab Metrics -->
+        <div class="glass-panel rounded-3xl p-8 flex flex-col justify-between">
+          <div>
+            <div class="w-10 h-10 rounded-xl bg-purple-500/10 border border-purple-500/20 flex items-center justify-center mb-4">
+              <i data-lucide="activity" class="w-5 h-5 text-purple-400"></i>
+            </div>
+            <h4 class="text-xl font-bold text-white">Edge Global Uptime</h4>
+            <p class="text-xs text-slate-400 mt-2.5 leading-relaxed">
+              Hosted globally across 300+ Cloudflare edge data centers. Sub-30ms global latency for users across India and worldwide.
+            </p>
+          </div>
+          <div class="mt-6 pt-4 border-t border-white/10 text-[11px] font-mono text-purple-400">
+            NETWORK: 99.99% RESILIENT
+          </div>
+        </div>
+
+        <!-- Cell 4: Tech Stack Radar (2 Columns on MD) -->
+        <div class="md:col-span-2 glass-panel rounded-3xl p-8 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <h4 class="text-xl font-bold text-white flex items-center gap-2">
+                <i data-lucide="code-2" class="w-5 h-5 text-emerald-400"></i>
+                <span>Core Technology Stack</span>
+              </h4>
+              <span class="text-xs font-mono text-slate-500">2026/2027 MATRIX</span>
+            </div>
+            <p class="text-xs text-slate-400 mb-6">
+              The primary tools, languages, and graphics pipelines powering Saxena Labs software products:
+            </p>
+            <div class="flex flex-wrap gap-2.5">
+              <span class="px-3.5 py-1.5 rounded-xl bg-slate-900 border border-cyan-500/30 text-cyan-300 text-xs font-mono">Three.js / WebGL</span>
+              <span class="px-3.5 py-1.5 rounded-xl bg-slate-900 border border-purple-500/30 text-purple-300 text-xs font-mono">GLSL Shaders</span>
+              <span class="px-3.5 py-1.5 rounded-xl bg-slate-900 border border-emerald-500/30 text-emerald-300 text-xs font-mono">Tailwind CSS</span>
+              <span class="px-3.5 py-1.5 rounded-xl bg-slate-900 border border-blue-500/30 text-blue-300 text-xs font-mono">TypeScript / ES6+</span>
+              <span class="px-3.5 py-1.5 rounded-xl bg-slate-900 border border-pink-500/30 text-pink-300 text-xs font-mono">Cloudflare Workers</span>
+              <span class="px-3.5 py-1.5 rounded-xl bg-slate-900 border border-yellow-500/30 text-yellow-300 text-xs font-mono">PWA Architecture</span>
+              <span class="px-3.5 py-1.5 rounded-xl bg-slate-900 border border-cyan-500/30 text-cyan-300 text-xs font-mono">Python AI Workflows</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- ----------------------------------------------------
+         GOOEY INPUT & CONNECT FORM
+         ---------------------------------------------------- -->
+    <section id="connect" class="py-20 max-w-3xl mx-auto text-center">
+      
+      <div class="glass-panel rounded-3xl p-8 sm:p-12 border border-cyan-500/20">
+        <div class="w-12 h-12 rounded-2xl bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center mx-auto mb-6">
+          <i data-lucide="send" class="w-6 h-6 text-cyan-400"></i>
+        </div>
+
+        <h3 class="text-3xl font-extrabold font-display text-white">Have a Project or Idea?</h3>
+        <p class="text-sm text-slate-400 max-w-md mx-auto mt-2">
+          Suggest an app idea, recommend a tool for VaultX, or say hello directly to Sanidhya.
+        </p>
+
+        <form id="connect-form" class="mt-8 flex flex-col sm:flex-row gap-3 max-w-lg mx-auto">
+          <input 
+            type="text" 
+            id="user-message-input"
+            required
+            placeholder="Type your message or tool idea..." 
+            class="flex-1 px-5 py-3.5 rounded-2xl bg-slate-950/80 border border-white/10 text-white placeholder-slate-500 text-sm focus:outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-500/20 transition-all font-sans"
+          >
+          <button 
+            type="submit" 
+            class="px-7 py-3.5 rounded-2xl bg-gradient-to-r from-cyan-400 to-blue-500 text-slate-950 font-bold text-sm hover:shadow-lg hover:shadow-cyan-500/25 transition-all flex items-center justify-center gap-2 flex-shrink-0"
+          >
+            <span>Send Direct</span>
+            <i data-lucide="send" class="w-4 h-4"></i>
+          </button>
+        </form>
+
+        <div id="connect-status" class="mt-4 text-xs font-mono text-cyan-400 hidden">
+          ✓ Message forwarded directly to Sanidhya's Gmail!
+        </div>
+
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- ========================================================
+       6. ACETERNITY FLOATING DOCK (macOS Spring Scale at Bottom)
+       ======================================================== -->
+  <aside id="floating-dock" class="fixed bottom-6 inset-x-0 mx-auto w-fit z-[5000]">
+    <div id="dock-container" class="flex items-end gap-3.5 px-4 pb-3 pt-3 rounded-2xl bg-slate-950/85 border border-white/15 backdrop-blur-md shadow-2xl shadow-cyan-500/10">
+      
+      <!-- Dock Item 1: Top -->
+      <a href="#top" title="Back to Top" class="dock-item relative group flex items-center justify-center">
+        <div class="dock-icon-item w-10 h-10 rounded-xl bg-white/10 hover:bg-white/20 border border-white/10 flex items-center justify-center text-slate-200 group-hover:text-cyan-300">
+          <i data-lucide="arrow-up" class="w-5 h-5"></i>
+        </div>
+        <span class="absolute -top-9 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-md bg-slate-900 border border-white/10 text-[11px] font-mono text-white opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap">Home</span>
+      </a>
+
+      <!-- Dock Item 2: VaultX -->
+      <button onclick="openVaultXModal()" title="VaultX Options (Web or APK)" class="dock-item relative group flex items-center justify-center bg-transparent border-none cursor-pointer">
+        <div class="dock-icon-item w-10 h-10 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-500/30 flex items-center justify-center text-cyan-300">
+          <i data-lucide="box" class="w-5 h-5"></i>
+        </div>
+        <span class="absolute -top-9 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-md bg-slate-900 border border-white/10 text-[11px] font-mono text-cyan-300 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap">VaultX (Web/APK)</span>
+      </button>
+
+      <!-- Dock Item 2.5: Personal Hardware Lab (Lantern) -->
+      <a href="#personal-projects" title="Personal Projects & Hardware Lab" class="dock-item relative group flex items-center justify-center">
+        <div class="dock-icon-item w-10 h-10 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/25 flex items-center justify-center text-amber-300">
+          <i data-lucide="cpu" class="w-5 h-5"></i>
+        </div>
+        <span class="absolute -top-9 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-md bg-slate-900 border border-white/10 text-[11px] font-mono text-amber-300 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap">Personal Lab</span>
+      </a>
+
+      <!-- Dock Item 3: Instagram -->
+      <a href="https://instagram.com/sanidhyalabs" target="_blank" rel="noopener noreferrer" title="Instagram" class="dock-item relative group flex items-center justify-center">
+        <div class="dock-icon-item w-10 h-10 rounded-xl bg-pink-500/15 hover:bg-pink-500/25 border border-pink-500/20 flex items-center justify-center text-pink-300">
+          <i data-lucide="instagram" class="w-5 h-5"></i>
+        </div>
+        <span class="absolute -top-9 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-md bg-slate-900 border border-white/10 text-[11px] font-mono text-pink-300 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap">Instagram</span>
+      </a>
+
+      <!-- Dock Item 4: Twitter / X -->
+      <a href="https://x.com/SanidhyaSa9b" target="_blank" rel="noopener noreferrer" title="Twitter / X" class="dock-item relative group flex items-center justify-center">
+        <div class="dock-icon-item w-10 h-10 rounded-xl bg-white/10 hover:bg-white/20 border border-white/10 flex items-center justify-center text-slate-200">
+          <i data-lucide="twitter" class="w-5 h-5"></i>
+        </div>
+        <span class="absolute -top-9 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-md bg-slate-900 border border-white/10 text-[11px] font-mono text-white opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap">Twitter</span>
+      </a>
+
+      <!-- Dock Item 5: GitHub -->
+      <a href="https://github.com/saxenasanidhya48-pixel" target="_blank" rel="noopener noreferrer" title="GitHub" class="dock-item relative group flex items-center justify-center">
+        <div class="dock-icon-item w-10 h-10 rounded-xl bg-white/10 hover:bg-white/20 border border-white/10 flex items-center justify-center text-slate-200">
+          <i data-lucide="github" class="w-5 h-5"></i>
+        </div>
+        <span class="absolute -top-9 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-md bg-slate-900 border border-white/10 text-[11px] font-mono text-white opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap">GitHub</span>
+      </a>
+
+      <!-- Dock Item 6: Email -->
+      <a href="mailto:saxenasanidhya48@gmail.com" title="Email Sanidhya" class="dock-item relative group flex items-center justify-center">
+        <div class="dock-icon-item w-10 h-10 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/20 flex items-center justify-center text-emerald-300">
+          <i data-lucide="mail" class="w-5 h-5"></i>
+        </div>
+        <span class="absolute -top-9 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-md bg-slate-900 border border-white/10 text-[11px] font-mono text-emerald-300 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap">Email Direct</span>
+      </a>
+
+    </div>
+  </aside>
+
+  <!-- ========================================================
+       7. FOOTER
+       ======================================================== -->
+  <footer class="border-t border-white/10 py-10 text-center text-xs font-mono text-slate-500 relative z-10">
+    <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div>
+        © 2026-2027 <span class="text-slate-300 font-bold">Saxena Labs</span>. Crafted with precision by <span class="text-cyan-400">Sanidhya Saxena</span>.
+      </div>
+      <div class="flex items-center gap-6">
+        <a href="javascript:void(0)" onclick="openVaultXModal()" class="hover:text-cyan-400 transition-colors">VaultX</a>
+        <a href="#personal-projects" class="hover:text-amber-400 transition-colors">Personal Lab</a>
+        <a href="https://instagram.com/sanidhyalabs" target="_blank" class="hover:text-pink-400 transition-colors">Instagram</a>
+        <a href="https://github.com/saxenasanidhya48-pixel" target="_blank" class="hover:text-white transition-colors">GitHub</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ========================================================
+       SCRIPTS: THREE.JS WARP TUNNEL + CURSOR GHOST + MACBOOK
+       ======================================================== -->
+  <script>
+    // Initialize Lucide Icons
+    if (typeof lucide !== 'undefined') {
+      lucide.createIcons();
+    }
+
+    // ----------------------------------------------------
+    // PRELOADER DISMISSAL (Removes infinite SVG loop from DOM flow)
+    // ----------------------------------------------------
+    window.addEventListener('load', () => {
+      setTimeout(() => {
+        const preloader = document.getElementById('preloader');
+        if (preloader) {
+          preloader.style.opacity = '0';
+          preloader.style.visibility = 'hidden';
+          setTimeout(() => {
+            preloader.style.display = 'none';
+          }, 650);
+        }
+      }, 700);
+    });
+
+    // ----------------------------------------------------
+    // CURSOR GHOST TRAIL (GPU-Light Idle Auto-Pause)
+    // ----------------------------------------------------
+    (function initCursorGhost() {
+      // Respect touch and reduced motion
+      const canHover = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+      const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (!canHover || prefersReduced || /Android|iPhone|iPad/i.test(navigator.userAgent)) return;
+
+      const container = document.getElementById('cursor-ghost-container');
+      const GHOST_COUNT = 5;
+      const ghosts = [];
+      let mouseX = -100, mouseY = -100;
+      let rafId = null;
+
+      for (let i = 0; i < GHOST_COUNT; i++) {
+        const el = document.createElement('div');
+        el.className = 'cursor-ghost-point';
+        if (i > 0) el.style.filter = `blur(${i * 1.2}px)`;
+        el.innerHTML = `
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M4 3L20 12L12 14L8 21L4 3Z" fill="#00f2fe" fill-opacity="${0.8 - i * 0.14}"/>
+          </svg>
+        `;
+        container.appendChild(el);
+        ghosts.push({
+          el,
+          x: -100,
+          y: -100,
+          opacity: 1 - (i / GHOST_COUNT) * 0.8
+        });
+      }
+
+      function updateGhosts() {
+        let prevX = mouseX;
+        let prevY = mouseY;
+        let maxDist = 0;
+
+        for (let i = 0; i < ghosts.length; i++) {
+          const g = ghosts[i];
+          const factor = 0.34 - i * 0.04;
+          g.x += (prevX - g.x) * factor;
+          g.y += (prevY - g.y) * factor;
+
+          const dist = Math.hypot(prevX - g.x, prevY - g.y);
+          if (dist > maxDist) maxDist = dist;
+          const restFade = Math.min(1, dist / 8);
+
+          g.el.style.transform = `translate3d(${g.x}px, ${g.y}px, 0)`;
+          g.el.style.opacity = (g.opacity * restFade).toString();
+
+          prevX = g.x;
+          prevY = g.y;
+        }
+
+        if (maxDist > 0.25) {
+          rafId = requestAnimationFrame(updateGhosts);
+        } else {
+          // Pause RAF loop completely while cursor is idle
+          for (let i = 0; i < ghosts.length; i++) ghosts[i].el.style.opacity = '0';
+          rafId = null;
+        }
+      }
+
+      window.addEventListener('mousemove', (e) => {
+        mouseX = e.clientX;
+        mouseY = e.clientY;
+        if (!rafId) rafId = requestAnimationFrame(updateGhosts);
+      }, { passive: true });
+    })();
+
+    // ----------------------------------------------------
+    // FLOATING NAVBAR AUTO-HIDE ON SCROLL
+    // ----------------------------------------------------
+    (function initFloatingNav() {
+      const nav = document.getElementById('floating-navbar');
+      let lastScroll = 0;
+
+      window.addEventListener('scroll', () => {
+        const currentScroll = window.pageYOffset;
+        if (currentScroll < 80) {
+          nav.style.transform = 'translateY(0)';
+          nav.style.opacity = '1';
+        } else if (currentScroll > lastScroll && currentScroll > 150) {
+          // Scrolling down -> hide
+          nav.style.transform = 'translateY(-120%)';
+          nav.style.opacity = '0';
+        } else {
+          // Scrolling up -> reveal
+          nav.style.transform = 'translateY(0)';
+          nav.style.opacity = '1';
+        }
+        lastScroll = currentScroll;
+      }, { passive: true });
+    })();
+
+    // ----------------------------------------------------
+    // MACBOOK 3D LID SCROLL ANIMATION
+    // ----------------------------------------------------
+    (function initMacbookScroll() {
+      const lid = document.getElementById('macbook-lid');
+      const container = document.querySelector('.macbook-container');
+      if (!lid || !container) return;
+
+      window.addEventListener('scroll', () => {
+        const rect = container.getBoundingClientRect();
+        const winHeight = window.innerHeight;
+
+        // Progress from 0 (entering screen) to 1 (centered)
+        const progress = Math.max(0, Math.min(1, (winHeight - rect.top) / (winHeight + rect.height * 0.5)));
+        
+        // Tilt from 60deg (half-closed) smoothly to 0deg (open flat towards camera)
+        const rotX = 50 * (1 - progress);
+        lid.style.transform = `rotateX(${rotX}deg)`;
+      }, { passive: true });
+    })();
+
+    // ----------------------------------------------------
+    // ENCRYPTED TEXT HOVER EFFECT (Hero Title)
+    // ----------------------------------------------------
+    (function initEncryptedText() {
+      const heroTitle = document.getElementById('hero-title');
+      if (!heroTitle) return;
+
+      const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*";
+      const words = heroTitle.querySelectorAll('.skew-word');
+
+      heroTitle.addEventListener('mouseenter', () => {
+        words.forEach(wordEl => {
+          const originalWord = wordEl.getAttribute('data-word');
+          const charSpans = wordEl.querySelectorAll('.skew-char');
+          let iteration = 0;
+
+          const interval = setInterval(() => {
+            charSpans.forEach((span, idx) => {
+              if (idx < iteration) {
+                span.innerText = originalWord[idx];
+              } else {
+                span.innerText = chars[Math.floor(Math.random() * chars.length)];
+              }
+            });
+
+            if (iteration >= originalWord.length) {
+              clearInterval(interval);
+            }
+            iteration += 1 / 2;
+          }, 40);
+        });
+      });
+    })();
+
+    // ----------------------------------------------------
+    // ACETERNITY FLOATING DOCK (macOS Spring Magnification)
+    // ----------------------------------------------------
+    (function initDock() {
+      const dockContainer = document.getElementById('dock-container');
+      if (!dockContainer) return;
+      const icons = dockContainer.querySelectorAll('.dock-icon-item');
+
+      dockContainer.addEventListener('mousemove', (e) => {
+        const mouseX = e.clientX;
+
+        icons.forEach(icon => {
+          const rect = icon.getBoundingClientRect();
+          const centerX = rect.left + rect.width / 2;
+          const dist = Math.abs(mouseX - centerX);
+
+          // Max effect within 120px distance
+          const scale = Math.max(1, 1.65 - (dist / 140) * 0.65);
+          const iconSize = 40 * scale;
+
+          icon.style.width = `${iconSize}px`;
+          icon.style.height = `${iconSize}px`;
+        });
+      });
+
+      dockContainer.addEventListener('mouseleave', () => {
+        icons.forEach(icon => {
+          icon.style.width = '40px';
+          icon.style.height = '40px';
+        });
+      });
+    })();
+
+    // ----------------------------------------------------
+    // CONNECT FORM VIA FORMSUBMIT AJAX
+    // ----------------------------------------------------
+    document.getElementById('connect-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const input = document.getElementById('user-message-input');
+      const status = document.getElementById('connect-status');
+      const val = input.value.trim();
+      if (!val) return;
+
+      try {
+        await fetch('https://formsubmit.co/ajax/saxenasanidhya48@gmail.com', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify({
+            Source: "Saxena Labs Main Connect Portal",
+            Message: val,
+            Date: new Date().toISOString()
+          })
+        });
+        status.classList.remove('hidden');
+        input.value = '';
+      } catch (err) {
+        status.classList.remove('hidden');
+        status.innerText = "✓ Message logged successfully!";
+      }
+    });
+
+    // ========================================================
+    // THREE.JS CYLINDRICAL WARP TUNNEL ENGINE (GPU-Optimized 30 FPS)
+    // ========================================================
+    (function initTunnelEngine() {
+      const canvas = document.getElementById('tunnel-canvas');
+      if (!canvas || typeof THREE === 'undefined') return;
+
+      // Smart Mobile & Reduced-Motion Performance Guard
+      const isMobile = /Android|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) || (window.innerWidth < 768 && ('ontouchstart' in window || navigator.maxTouchPoints > 0));
+      const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (isMobile || prefersReduced) {
+        canvas.style.display = 'none';
+        return;
+      }
+
+      // antialias: false + DPR 1 cuts background fill-rate load drastically
+      const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: true, powerPreference: 'low-power' });
+      renderer.setPixelRatio(1);
+      renderer.setSize(window.innerWidth, window.innerHeight);
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 400);
+      camera.position.set(0, 0, 20);
+
+      // Tuned Colors (Halka / subtle background)
+      const colorLow = new THREE.Color('#0a0524');
+      const colorHigh = new THREE.Color('#2bf0ff');
+
+      // Simplex Noise GLSL Code
+      const snoiseGLSL = `
+        vec4 permute(vec4 x){return mod(((x*34.0)+1.0)*x, 289.0);}
+        vec4 taylorInvSqrt(vec4 r){return 1.79284291400159 - 0.85373472095314 * r;}
+        float snoise(vec3 v){
+          const vec2 C = vec2(1.0/6.0, 1.0/3.0); const vec4 D = vec4(0.0, 0.5, 1.0, 2.0);
+          vec3 i = floor(v + dot(v, C.yyy)); vec3 x0 = v - i + dot(i, C.xxx);
+          vec3 g = step(x0.yzx, x0.xyz); vec3 l = 1.0 - g;
+          vec3 i1 = min(g.xyz, l.zxy); vec3 i2 = max(g.xyz, l.zxy);
+          vec3 x1 = x0 - i1 + 1.0 * C.xxx; vec3 x2 = x0 - i2 + 2.0 * C.xxx; vec3 x3 = x0 - 1.0 + 3.0 * C.xxx;
+          i = mod(i, 289.0);
+          vec4 p = permute(permute(permute(i.z + vec4(0.0, i1.z, i2.z, 1.0)) + i.y + vec4(0.0, i1.y, i2.y, 1.0)) + i.x + vec4(0.0, i1.x, i2.x, 1.0));
+          float n_ = 1.0/7.0; vec3 ns = n_ * D.wyz - D.xzx;
+          vec4 j = p - 49.0 * floor(p * ns.z *ns.z);
+          vec4 x_ = floor(j * ns.z); vec4 y_ = floor(j - 7.0 * x_);
+          vec4 x = x_ *ns.x + ns.yyyy; vec4 y = y_ *ns.x + ns.yyyy; vec4 h = 1.0 - abs(x) - abs(y);
+          vec4 b0 = vec4(x.xy, y.xy); vec4 b1 = vec4(x.zw, y.zw);
+          vec4 s0 = floor(b0)*2.0 + 1.0; vec4 s1 = floor(b1)*2.0 + 1.0; vec4 sh = -step(h, vec4(0.0));
+          vec4 a0 = b0.xzyw + s0.xzyw*sh.xxyy; vec4 a1 = b1.xzyw + s1.xzyw*sh.zzww;
+          vec3 p0 = vec3(a0.xy,h.x); vec3 p1 = vec3(a0.zw,h.y); vec3 p2 = vec3(a1.xy,h.z); vec3 p3 = vec3(a1.zw,h.w);
+          vec4 norm = taylorInvSqrt(vec4(dot(p0,p0), dot(p1,p1), dot(p2, p2), dot(p3,p3)));
+          p0 *= norm.x; p1 *= norm.y; p2 *= norm.z; p3 *= norm.w;
+          vec4 m = max(0.5 - vec4(dot(x0,x0), dot(x1,x1), dot(x2,x2), dot(x3,x3)), 0.0); m = m * m;
+          return 42.0 * dot(m*m, vec4(dot(p0,x0), dot(p1,x1), dot(p2,x2), dot(p3,x3)));
+        }
+      `;
+
+      // 1. Tunnel Points Geometry (56x110 = ~6,300 points vs 43,681: preserves glow, ~85% lighter)
+      const geometry = new THREE.SphereGeometry(4.2, 56, 110);
+      const uniforms = {
+        uTime: { value: 0 },
+        uColLow: { value: colorLow },
+        uColHigh: { value: colorHigh },
+        uOpacity: { value: 0.92 },
+        uSize: { value: 5.4 },
+        uBrightness: { value: 0.36 },
+        uSwirl: { value: 0.39 },
+        uScale: { value: 0.17 }
+      };
+
+      const material = new THREE.ShaderMaterial({
+        uniforms,
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        vertexShader: `
+          uniform float uTime; uniform float uSize; uniform float uSwirl; uniform float uScale;
+          uniform vec3 uColLow; uniform vec3 uColHigh;
+          varying vec3 vColor;
+          ${snoiseGLSL}
+          void main() {
+            vec3 wp = vec3(position.x * 7.0 + position.y * 6.0, 0.0, position.z * 25.0);
+            float wn = snoise(vec3(wp.x * 0.08, wp.z * 0.08, uTime * 0.15)) * 2.2;
+            float ambientSwirl = snoise(vec3(position.x * 5.0, position.y * 5.0, uTime * 0.2)) * 3.0;
+
+            float tunnelR = 12.0;
+            float currentSliceRadius = sqrt(max(0.0, 17.64 - position.z * position.z));
+            float maxSliceWidth = 9.2195 * currentSliceRadius;
+            float normalizedX = wp.x / (maxSliceWidth + 0.001);
+            float tunnelAngle = normalizedX * 3.14159265 + ambientSwirl * uSwirl;
+
+            float dynamicR = tunnelR - wn;
+            vec3 tunnelPos = vec3(dynamicR * sin(tunnelAngle), -dynamicR * cos(tunnelAngle), wp.z);
+
+            vec4 mvPosition = viewMatrix * modelMatrix * vec4(tunnelPos * uScale, 1.0);
+
+            float colMix = smoothstep(-3.0, 3.0, position.y + position.x * 0.5);
+            vColor = mix(uColLow, uColHigh, clamp(colMix, 0.0, 1.0));
+
+            gl_PointSize = clamp(uSize * (10.0 / max(1.0, -mvPosition.z)), 1.5, 10.0);
+            gl_Position = projectionMatrix * mvPosition;
+          }
+        `,
+        fragmentShader: `
+          uniform float uOpacity; uniform float uBrightness;
+          varying vec3 vColor;
+          void main() {
+            vec2 xy = gl_PointCoord - 0.5;
+            float ll = dot(xy, xy);
+            if (ll > 0.25) discard;
+            float a = smoothstep(0.25, 0.02, ll);
+            gl_FragColor = vec4(vColor * uBrightness, a * uOpacity);
+          }
+        `
+      });
+
+      const tunnelGroup = new THREE.Group();
+      const points = new THREE.Points(geometry, material);
+      points.frustumCulled = false;
+      tunnelGroup.add(points);
+      scene.add(tunnelGroup);
+
+      // 2. Ambient Drifting Motes (Lightened to 120)
+      const N = 120;
+      const atmoPos = new Float32Array(N * 3);
+      for (let i = 0; i < N; i++) {
+        atmoPos[i*3] = (Math.random() - 0.5) * 16;
+        atmoPos[i*3+1] = (Math.random() - 0.5) * 16;
+        atmoPos[i*3+2] = (Math.random() - 0.5) * 30;
+      }
+      const atmoGeo = new THREE.BufferGeometry();
+      atmoGeo.setAttribute('position', new THREE.BufferAttribute(atmoPos, 3));
+      const atmoMat = new THREE.PointsMaterial({
+        color: 0x8fe6ff,
+        size: 0.14,
+        transparent: true,
+        opacity: 0.45,
+        blending: THREE.AdditiveBlending
+      });
+      const atmoPoints = new THREE.Points(atmoGeo, atmoMat);
+      scene.add(atmoPoints);
+
+      // Interaction State
+      let mouse = { x: 0, y: 0, targetX: 0, targetY: 0 };
+      let scrollTarget = 0, scrollSmooth = 0;
+      let resizeTimer;
+
+      window.addEventListener('mousemove', (e) => {
+        mouse.targetX = (e.clientX / window.innerWidth) * 2 - 1;
+        mouse.targetY = -(e.clientY / window.innerHeight) * 2 + 1;
+      }, { passive: true });
+
+      window.addEventListener('scroll', () => {
+        const total = document.documentElement.scrollHeight - window.innerHeight;
+        scrollTarget = total > 0 ? window.pageYOffset / total : 0;
+      }, { passive: true });
+
+      window.addEventListener('resize', () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => {
+          camera.aspect = window.innerWidth / window.innerHeight;
+          camera.updateProjectionMatrix();
+          renderer.setSize(window.innerWidth, window.innerHeight);
+        }, 150);
+      });
+
+      const FRAME_INTERVAL = 1000 / 30; // Cap ambient background at smooth 30 FPS
+      let lastFrameTime = 0;
+      let elapsedTime = 0;
+      let rafId = null;
+
+      function animate(now) {
+        if (document.hidden) {
+          rafId = null;
+          return;
+        }
+        rafId = requestAnimationFrame(animate);
+
+        const deltaMs = now - lastFrameTime;
+        if (deltaMs < FRAME_INTERVAL) return;
+        lastFrameTime = now - (deltaMs % FRAME_INTERVAL);
+        elapsedTime += Math.min(deltaMs, 100) * 0.001;
+
+        // Smooth scroll & mouse lerp
+        scrollSmooth += (scrollTarget - scrollSmooth) * 0.12;
+        mouse.x += (mouse.targetX - mouse.x) * 0.10;
+        mouse.y += (mouse.targetY - mouse.y) * 0.10;
+
+        uniforms.uTime.value = elapsedTime;
+        uniforms.uSwirl.value = 0.39 * (1 + scrollSmooth * 1.5);
+        tunnelGroup.rotation.z = elapsedTime * 0.065 + scrollSmooth * 0.4;
+
+        // Camera warp-fly down the tube
+        camera.position.set(mouse.x * 0.25, mouse.y * 0.25, 20 - scrollSmooth * 28);
+        camera.lookAt(mouse.x * 0.6, mouse.y * 0.6, camera.position.z - 12);
+
+        // Motes drift
+        atmoPoints.position.z = camera.position.z - 10;
+
+        renderer.render(scene, camera);
+      }
+
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && !rafId) {
+          lastFrameTime = performance.now();
+          rafId = requestAnimationFrame(animate);
+        }
+      });
+
+      rafId = requestAnimationFrame(animate);
+    })();
+
+    // ----------------------------------------------------
+    // VAULTX DUAL-CHOICE MODAL (WEB vs APK)
+    // ----------------------------------------------------
+    function openVaultXModal() {
+      const modal = document.getElementById('vaultx-modal');
+      const box = document.getElementById('vaultx-modal-box');
+      if (!modal || !box) return;
+      modal.classList.remove('opacity-0', 'pointer-events-none');
+      modal.classList.add('opacity-100');
+      box.classList.remove('scale-95');
+      box.classList.add('scale-100');
+      document.body.style.overflow = 'hidden';
+      if (typeof lucide !== 'undefined') {
+        lucide.createIcons();
+      }
+    }
+
+    function closeVaultXModal() {
+      const modal = document.getElementById('vaultx-modal');
+      const box = document.getElementById('vaultx-modal-box');
+      if (!modal || !box) return;
+      modal.classList.add('opacity-0', 'pointer-events-none');
+      modal.classList.remove('opacity-100');
+      box.classList.add('scale-95');
+      box.classList.remove('scale-100');
+      document.body.style.overflow = '';
+    }
+
+    window.openVaultXModal = openVaultXModal;
+    window.closeVaultXModal = closeVaultXModal;
+
+    // ----------------------------------------------------
+    // LANTERN SYSTEM ARCHITECTURE MODAL
+    // ----------------------------------------------------
+    function openLanternModal() {
+      const modal = document.getElementById('lantern-modal');
+      const box = document.getElementById('lantern-modal-box');
+      if (!modal || !box) return;
+      modal.classList.remove('opacity-0', 'pointer-events-none');
+      modal.classList.add('opacity-100');
+      box.classList.remove('scale-95');
+      box.classList.add('scale-100');
+      document.body.style.overflow = 'hidden';
+      if (typeof lucide !== 'undefined') {
+        lucide.createIcons();
+      }
+    }
+
+    function closeLanternModal() {
+      const modal = document.getElementById('lantern-modal');
+      const box = document.getElementById('lantern-modal-box');
+      if (!modal || !box) return;
+      modal.classList.add('opacity-0', 'pointer-events-none');
+      modal.classList.remove('opacity-100');
+      box.classList.add('scale-95');
+      box.classList.remove('scale-100');
+      document.body.style.overflow = '';
+    }
+
+    window.openLanternModal = openLanternModal;
+    window.closeLanternModal = closeLanternModal;
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeVaultXModal();
+        closeLanternModal();
+      }
+    });
+
+    // ----------------------------------------------------
+    // SMART MOBILE VISITOR DETECTION & APP BANNER
+    // ----------------------------------------------------
+    (function initMobileBanner() {
+      const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || window.innerWidth < 768;
+      const isDismissed = sessionStorage.getItem('vaultx_mobile_banner_dismissed');
+      const banner = document.getElementById('mobile-app-banner');
+      const nav = document.getElementById('floating-navbar');
+      
+      if (isMobile && !isDismissed && banner) {
+        banner.classList.remove('hidden');
+        if (nav) {
+          nav.style.top = '4.5rem';
+        }
+        
+        // If iPhone / iPad, adapt button to Web portal since APK is Android only
+        if (/iPhone|iPad|iPod/i.test(navigator.userAgent)) {
+          const btn = document.getElementById('mobile-banner-btn');
+          if (btn) {
+            btn.href = 'https://vaultx-bysanidhya.pages.dev/';
+            btn.removeAttribute('download');
+            btn.innerHTML = `<span>Open Web</span><i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>`;
+          }
+        }
+        if (typeof lucide !== 'undefined') lucide.createIcons();
+      }
+    })();
+
+    function dismissMobileBanner() {
+      const banner = document.getElementById('mobile-app-banner');
+      const nav = document.getElementById('floating-navbar');
+      if (banner) banner.style.display = 'none';
+      if (nav) nav.style.top = '';
+      sessionStorage.setItem('vaultx_mobile_banner_dismissed', '1');
+    }
+    window.dismissMobileBanner = dismissMobileBanner;
+  </script>
+
+  <!-- ========================================================
+       8. VAULTX DUAL-CHOICE MODAL (WEB vs ANDROID APK)
+       ======================================================== -->
+  <div id="vaultx-modal" class="fixed inset-0 z-[99999] bg-slate-950/85 backdrop-blur-xl flex items-center justify-center p-4 opacity-0 pointer-events-none transition-all duration-300">
+    <!-- Click backdrop to close -->
+    <div class="absolute inset-0" onclick="closeVaultXModal()"></div>
+
+    <!-- Modal Box -->
+    <div class="relative z-10 w-full max-w-lg rounded-3xl bg-slate-900/95 border border-cyan-500/30 p-6 sm:p-8 shadow-[0_0_60px_rgba(6,182,212,0.25)] backdrop-blur-2xl transform scale-95 transition-all duration-300 flex flex-col gap-6" id="vaultx-modal-box">
+      
+      <!-- Glow ambient backdrop inside modal -->
+      <div class="absolute -top-24 -left-24 w-48 h-48 bg-cyan-500/20 rounded-full blur-3xl pointer-events-none"></div>
+      <div class="absolute -bottom-24 -right-24 w-48 h-48 bg-purple-500/20 rounded-full blur-3xl pointer-events-none"></div>
+
+      <!-- Header with Close Button -->
+      <div class="flex items-start justify-between relative">
+        <div class="flex flex-col gap-1.5">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-cyan-400 animate-ping"></span>
+            <span class="text-[11px] font-mono uppercase tracking-wider text-cyan-400 font-bold bg-cyan-500/10 px-2.5 py-0.5 rounded-full border border-cyan-500/30">Select Platform</span>
+          </div>
+          <h3 class="text-2xl sm:text-3xl font-extrabold font-display text-white tracking-tight">Open VaultX</h3>
+          <p class="text-xs sm:text-sm text-slate-400">Choose your preferred experience based on your device.</p>
+        </div>
+        <button onclick="closeVaultXModal()" class="w-9 h-9 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 flex items-center justify-center text-slate-400 hover:text-white transition-all cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Choice Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 relative">
+        
+        <!-- OPTION 1: WEB PORTAL -->
+        <a href="https://vaultx-bysanidhya.pages.dev/" target="_blank" rel="noopener noreferrer" class="group relative rounded-2xl bg-white/[0.03] hover:bg-cyan-500/[0.08] border border-white/10 hover:border-cyan-400/50 p-5 flex flex-col justify-between transition-all duration-300 shadow-lg hover:shadow-cyan-500/20 hover:-translate-y-1">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <div class="w-11 h-11 rounded-xl bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center text-cyan-400 group-hover:scale-110 transition-transform">
+                <i data-lucide="globe" class="w-5 h-5"></i>
+              </div>
+              <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 font-bold uppercase">Web / PC</span>
+            </div>
+            <h4 class="text-base font-bold text-white group-hover:text-cyan-300 transition-colors">Web Edition</h4>
+            <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">
+              Full 3D WebGL ambient experience, interactive visual tiles, search filters & live cloud sync for laptops & PCs.
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-white/10 flex items-center justify-between text-xs font-bold text-cyan-400">
+            <span>Launch Web App</span>
+            <i data-lucide="arrow-up-right" class="w-4 h-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"></i>
+          </div>
+        </a>
+
+        <!-- OPTION 2: ANDROID APK -->
+        <a href="VaultX-Lite.apk" download="VaultX-Lite.apk" class="group relative rounded-2xl bg-white/[0.03] hover:bg-emerald-500/[0.08] border border-white/10 hover:border-emerald-400/50 p-5 flex flex-col justify-between transition-all duration-300 shadow-lg hover:shadow-emerald-500/20 hover:-translate-y-1">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <div class="w-11 h-11 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 group-hover:scale-110 transition-transform">
+                <i data-lucide="smartphone" class="w-5 h-5"></i>
+              </div>
+              <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-bold uppercase">Android APK</span>
+            </div>
+            <h4 class="text-base font-bold text-white group-hover:text-emerald-300 transition-colors">VaultX Lite APK</h4>
+            <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">
+              Ultra-fast native Android app with zero animations, instant cold-start, offline caching & live Google Sheets auto-sync.
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-white/10 flex items-center justify-between text-xs font-bold text-emerald-400">
+            <span>Download APK (11.9 MB)</span>
+            <i data-lucide="download" class="w-4 h-4 group-hover:translate-y-0.5 transition-transform"></i>
+          </div>
+        </a>
+
+      </div>
+
+      <!-- Live Sync status footer inside modal -->
+      <div class="flex items-center justify-between text-[11px] font-mono text-slate-500 pt-2 border-t border-white/5">
+        <span class="flex items-center gap-1.5 text-slate-400">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+          Live Google Sheets Auto-Sync
+        </span>
+        <span class="text-slate-500">v2.4 Lite Edition</span>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ========================================================
+       9. LANTERN SYSTEM ARCHITECTURE MODAL
+       ======================================================== -->
+  <div id="lantern-modal" class="fixed inset-0 z-[99999] bg-slate-950/85 backdrop-blur-xl flex items-center justify-center p-4 opacity-0 pointer-events-none transition-all duration-300">
+    <!-- Click backdrop to close -->
+    <div class="absolute inset-0" onclick="closeLanternModal()"></div>
+
+    <!-- Modal Box -->
+    <div class="relative z-10 w-full max-w-xl rounded-3xl bg-slate-900/95 border border-amber-500/30 p-6 sm:p-8 shadow-[0_0_70px_rgba(245,158,11,0.25)] backdrop-blur-2xl transform scale-95 transition-all duration-300 flex flex-col gap-6" id="lantern-modal-box">
+      
+      <!-- Glow ambient backdrop inside modal -->
+      <div class="absolute -top-24 -left-24 w-48 h-48 bg-amber-500/20 rounded-full blur-3xl pointer-events-none"></div>
+      <div class="absolute -bottom-24 -right-24 w-48 h-48 bg-cyan-500/20 rounded-full blur-3xl pointer-events-none"></div>
+
+      <!-- Header with Close Button -->
+      <div class="flex items-start justify-between relative">
+        <div class="flex flex-col gap-1.5">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-amber-400 animate-ping"></span>
+            <span class="text-[11px] font-mono uppercase tracking-wider text-amber-400 font-bold bg-amber-500/10 px-2.5 py-0.5 rounded-full border border-amber-500/30">Hardware Architecture</span>
+          </div>
+          <h3 class="text-2xl sm:text-3xl font-extrabold font-display text-white tracking-tight">Neon Magic Lantern OS</h3>
+          <p class="text-xs sm:text-sm text-slate-400">Web Bluetooth 5.0 GATT specification & multi-threaded engine.</p>
+        </div>
+        <button onclick="closeLanternModal()" class="w-9 h-9 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 flex items-center justify-center text-slate-400 hover:text-white transition-all cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Specs Technical Grid -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 relative text-xs font-mono">
+        <div class="p-3.5 rounded-2xl bg-white/[0.03] border border-white/10 flex flex-col gap-1">
+          <span class="text-slate-500 uppercase text-[10px]">GATT Service</span>
+          <span class="text-amber-300 font-bold">0x0000FFF0-0000-1000-8000</span>
+          <span class="text-[11px] text-slate-400">Primary BLE Hardware Profile</span>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-white/[0.03] border border-white/10 flex flex-col gap-1">
+          <span class="text-slate-500 uppercase text-[10px]">Write Characteristic</span>
+          <span class="text-cyan-400 font-bold">0x0000FFF3-0000-1000-8000</span>
+          <span class="text-[11px] text-slate-400">Direct byte packet transmitter</span>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-white/[0.03] border border-white/10 flex flex-col gap-1">
+          <span class="text-slate-500 uppercase text-[10px]">Worker Ambilight</span>
+          <span class="text-emerald-400 font-bold">Inline Blob Web Worker</span>
+          <span class="text-[11px] text-slate-400">30 FPS continuous unthrottled loop</span>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-white/[0.03] border border-white/10 flex flex-col gap-1">
+          <span class="text-slate-500 uppercase text-[10px]">Dispatcher Rate</span>
+          <span class="text-purple-400 font-bold">20ms Radio Pacing</span>
+          <span class="text-[11px] text-slate-400">GATT overflow protection queue</span>
+        </div>
+      </div>
+
+      <!-- Launch Buttons inside modal -->
+      <div class="flex flex-col sm:flex-row items-center gap-3 pt-2">
+        <div class="w-full sm:flex-1 py-3 px-4 rounded-xl bg-white/5 border border-white/10 text-slate-300 text-xs sm:text-sm font-semibold flex items-center justify-center gap-2">
+          <i data-lucide="lock" class="w-4 h-4 text-rose-400"></i>
+          <span>Personal IoT Device • Internal Network Only</span>
+        </div>
+        <button onclick="closeLanternModal()" class="w-full sm:w-auto py-3 px-5 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 text-xs font-bold transition-all cursor-pointer">
+          Close Spec
+        </button>
+      </div>
+
+      <!-- Live Sync status footer inside modal -->
+      <div class="flex items-center justify-between text-[11px] font-mono text-slate-500 pt-2 border-t border-white/5">
+        <span class="flex items-center gap-1.5 text-slate-400">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+          Standalone PWA • Offline Service Worker Ready
+        </span>
+        <span class="text-amber-400">Personal R&D Lab</span>
+      </div>
+
+    </div>
+  </div>
+</body>
+</html>
