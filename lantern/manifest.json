@@ -1,0 +1,36 @@
+{
+  "name": "Magic Lantern PC Studio - Neon RGB Suite",
+  "short_name": "Neon Studio",
+  "description": "Professional Desktop Suite for Bluetooth Neon RGB LED Lights (Ambilight, DJ Beat Pad, Music Sync & Live Studio)",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#e6edf7",
+  "theme_color": "#4da6ff",
+  "categories": ["utilities", "entertainment", "lifestyle"],
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "512x512 192x192 128x128 64x64 32x32",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Screen Ambilight",
+      "short_name": "Ambilight",
+      "description": "Sync lights with PC monitor",
+      "url": "./index.html#ambilight",
+      "icons": [{ "src": "icon.svg", "sizes": "96x96" }]
+    },
+    {
+      "name": "DJ Beat Pad",
+      "short_name": "DJ Pad",
+      "description": "Play rave flashes with keyboard",
+      "url": "./index.html#djpad",
+      "icons": [{ "src": "icon.svg", "sizes": "96x96" }]
+    }
+  ]
+}
